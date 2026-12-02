@@ -82,8 +82,8 @@ export const CreepyButton = ({
     return (
         <button
             className={cn(
-                "relative min-w-[6.25em] rounded-xl bg-[#1A171C] dark:bg-[#0B0A0D] border border-black/20 dark:border-white/15 cursor-pointer outline-none select-none group tap-highlight-transparent",
-                "focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#FF4D1F]",
+                "relative min-w-[6.25em] rounded-xl bg-[#1E1E24] dark:bg-[#141418] border border-black/15 dark:border-white/15 cursor-pointer outline-none select-none group tap-highlight-transparent",
+                "focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-ring",
                 className
             )}
             onClick={onClick}
@@ -104,7 +104,7 @@ export const CreepyButton = ({
             >
                 {/* Left Eye */}
                 <motion.span
-                    className="relative w-[0.7em] bg-[#EDE7DC] rounded-full overflow-hidden"
+                    className="relative w-[0.7em] bg-[#FAF5EA] rounded-full overflow-hidden"
                     animate={{ height: ["0.7em", "0.7em", "0em", "0.7em"] }}
                     transition={{
                         duration: 3,
@@ -114,13 +114,13 @@ export const CreepyButton = ({
                     }}
                 >
                     <span
-                        className="absolute top-1/2 left-1/2 w-[0.35em] h-[0.35em] bg-[#111013] rounded-full transition-transform duration-75 ease-out"
+                        className="absolute top-1/2 left-1/2 w-[0.35em] h-[0.35em] bg-[#16161A] rounded-full transition-transform duration-75 ease-out"
                         style={pupilStyle}
                     />
                 </motion.span>
                 {/* Right Eye */}
                 <motion.span
-                    className="relative w-[0.7em] bg-[#EDE7DC] rounded-full overflow-hidden"
+                    className="relative w-[0.7em] bg-[#FAF5EA] rounded-full overflow-hidden"
                     animate={{ height: ["0.7em", "0.7em", "0em", "0.7em"] }}
                     transition={{
                         duration: 3,
@@ -130,7 +130,7 @@ export const CreepyButton = ({
                     }}
                 >
                     <span
-                        className="absolute top-1/2 left-1/2 w-[0.35em] h-[0.35em] bg-[#111013] rounded-full transition-transform duration-75 ease-out"
+                        className="absolute top-1/2 left-1/2 w-[0.35em] h-[0.35em] bg-[#16161A] rounded-full transition-transform duration-75 ease-out"
                         style={pupilStyle}
                     />
                 </motion.span>
@@ -139,8 +139,8 @@ export const CreepyButton = ({
             {/* Button Cover */}
             <motion.span
                 className={cn(
-                    "absolute inset-0 block rounded-xl bg-[#FF4D1F] hover:bg-[#E84317] text-white dark:text-[#111013] font-bold tracking-wide",
-                    "shadow-[inset_0_0_0_1.5px_rgba(17,16,19,0.75)] dark:shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.18)]",
+                    "font-pixel absolute inset-0 block rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold tracking-[0.03em]",
+                    "shadow-[inset_0_0_0_1.5px_rgba(9,9,10,0.6)] dark:shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.18)]",
                     "flex items-center justify-center px-3.5 py-1.5",
                     "origin-[1.25em_50%]",
                     coverClassName
@@ -161,7 +161,7 @@ export const CreepyButton = ({
             {/* Invisible placeholder to maintain size since cover is absolute */}
             <span
                 className={cn(
-                    "flex items-center justify-center opacity-0 px-3.5 py-1.5 font-bold tracking-wide min-w-[6.25em]",
+                    "font-pixel flex items-center justify-center opacity-0 px-3.5 py-1.5 font-bold tracking-[0.03em] min-w-[6.25em]",
                     coverClassName
                 )}
             >

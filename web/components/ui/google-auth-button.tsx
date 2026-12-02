@@ -34,7 +34,7 @@ export function GoogleAuthButton({
       type="button"
       onClick={handleGoogleLogin}
       className={cn(
-        "flex h-10 w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-border bg-background px-4 text-xs font-semibold text-foreground transition-all duration-200 hover:border-[#FF4D1F]/40 hover:bg-secondary/70 active:scale-[0.98]",
+        "font-pixel tracking-[0.02em] flex h-10 w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-border bg-background px-4 text-xs font-semibold text-foreground transition-all duration-200 hover:border-primary/40 hover:bg-secondary/70 active:scale-[0.98]",
         className
       )}
     >

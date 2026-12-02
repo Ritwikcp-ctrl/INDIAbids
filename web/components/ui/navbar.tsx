@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Mail, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CreepyButton } from "@/components/ui/creepy-button";
@@ -29,6 +30,9 @@ export function Navbar({ user: userProp }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [authDialogOpen, setAuthDialogOpen] = useState(false);
+  const [spotlightVisible, setSpotlightVisible] = useState(false);
+
+  const navCapsuleRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => {
@@ -40,11 +44,11 @@ export function Navbar({ user: userProp }: NavbarProps) {
   }, []);
 
   const navLinks = [
-    { href: "/categories", match: "/categories", label: "Categories" },
-    { href: "/bid?scope=national", match: "/bid", label: "National" },
-    { href: "/bid?scope=state&state=Delhi", match: "/bid-state", label: "States" },
-    { href: "/#how-it-works", match: "/#how-it-works", label: "How It Works" },
-    { href: "/about", match: "/about", label: "About" },
+    { href: "/categories", label: "Categories", isActive: pathname === "/categories" },
+    { href: "/bid?scope=national", label: "National", isActive: pathname === "/bid" },
+    { href: "/bid?scope=state&state=Delhi", label: "States", isActive: false },
+    { href: "/#how-it-works", label: "How It Works", isActive: false },
+    { href: "/about", label: "About", isActive: pathname === "/about" },
   ];
 
   const nextAfterLogin =
@@ -52,70 +56,98 @@ export function Navbar({ user: userProp }: NavbarProps) {
       ? pathname
       : "/dashboard";
 
+  const handleCapsulePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = navCapsuleRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty("--spotlight-x", `${e.clientX - rect.left}px`);
+    if (!spotlightVisible) setSpotlightVisible(true);
+  };
+
   return (
     <>
       <header
         className={[
-          "sticky z-50 mx-auto w-fit max-w-[min(820px,calc(100%-1.25rem))] px-1 transition-all duration-200 ease-out",
+          "sticky z-50 mx-auto w-full max-w-5xl px-3 sm:px-6 transition-all duration-200 ease-out",
           scrolled ? "top-2" : "top-3",
         ].join(" ")}
       >
         <div
+          ref={navCapsuleRef}
+          onPointerMove={handleCapsulePointerMove}
+          onPointerLeave={() => setSpotlightVisible(false)}
           className={[
-            "flex items-center justify-between gap-2 sm:gap-3",
-            "rounded-full border border-black/[0.08] dark:border-white/[0.08]",
-            "bg-white/85 dark:bg-[#111013]/80 backdrop-blur-2xl backdrop-saturate-150 transition-all duration-200 ease-out",
-            scrolled ? "px-2.5 py-1" : "px-2.5 py-1.5",
-            "shadow-[0_1px_0_rgba(255,255,255,0.8)_inset,0_16px_40px_-24px_rgba(27,23,28,0.22)]",
-            "dark:shadow-[0_1px_0_rgba(255,255,255,0.04)_inset,0_20px_50px_-30px_rgba(0,0,0,0.9)]",
+            "relative flex w-full items-center justify-between gap-2 sm:gap-3",
+            "rounded-full border border-border",
+            "bg-[#FAF5EA]/90 dark:bg-[#16161A]/90 backdrop-blur-2xl backdrop-saturate-150 transition-all duration-200 ease-out",
+            scrolled ? "px-3 py-1.5" : "px-3.5 py-2",
+            "shadow-[0_1px_0_rgba(255,253,248,0.85)_inset,0_16px_40px_-24px_rgba(11,11,14,0.16)]",
+            "dark:shadow-[0_1px_0_rgba(245,239,226,0.05)_inset,0_20px_50px_-30px_rgba(0,0,0,0.92)]",
           ].join(" ")}
         >
+          {/* Clipped spotlight glow layer only — never clips buttons */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 overflow-hidden rounded-full"
+          >
+            <div
+              className="absolute inset-0 transition-opacity duration-300"
+              style={{
+                opacity: spotlightVisible ? 1 : 0,
+                background:
+                  "radial-gradient(180px circle at var(--spotlight-x, 50%) 100%, rgba(47, 111, 237, 0.16), transparent 65%)",
+              }}
+            />
+          </div>
+
           {/* ── BRAND ── */}
-          <Link href="/" className="flex shrink-0 items-center gap-2 pl-0.5">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#FF4D1F] text-[10px] font-black tracking-tight text-white dark:text-[#111013]">
+          <Link href="/" className="font-pixel relative z-10 flex shrink-0 items-center gap-2">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-[11px] font-bold tracking-tight text-primary-foreground">
               IB
             </span>
-            <span className="hidden text-[13.5px] font-bold tracking-[-0.02em] text-[#1B171C] dark:text-[#EDE7DC] sm:block">
-              INDIA<span className="font-black text-[#FF4D1F]">bids</span>
+            <span className="hidden text-[15px] font-bold tracking-[0.01em] text-foreground/70 sm:block">
+              INDIA<span className="text-foreground">bids</span>
             </span>
           </Link>
 
           {/* ── CENTERED NAV CAPSULE ── */}
-          <nav className="hidden items-center gap-0.5 rounded-full border border-black/[0.06] bg-black/[0.03] p-0.5 dark:border-white/[0.06] dark:bg-white/[0.03] md:flex">
-            {navLinks.map((link) => {
-              const active =
-                (link.match === "/bid" && pathname === "/bid") ||
-                pathname === link.href;
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={[
-                    "whitespace-nowrap rounded-full px-2.5 py-1 text-[11.5px] font-medium tracking-[-0.01em]",
-                    "transition-all duration-200 active:scale-[0.98]",
-                    active
-                      ? "bg-[#FF4D1F]/15 text-[#FF4D1F]"
-                      : "text-[#1B171C]/65 hover:bg-black/[0.05] hover:text-[#1B171C] dark:text-[#EDE7DC]/65 dark:hover:bg-white/[0.06] dark:hover:text-[#EDE7DC]",
-                  ].join(" ")}
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
+          <nav className="relative z-10 hidden items-center gap-0.5 rounded-full border border-black/[0.06] bg-black/[0.03] p-0.5 dark:border-white/[0.06] dark:bg-white/[0.03] md:flex">
+            {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={[
+                  "relative whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium tracking-[-0.01em]",
+                  "transition-colors duration-200 active:scale-[0.98]",
+                  link.isActive
+                    ? "text-primary font-semibold"
+                    : "text-foreground/65 hover:text-foreground",
+                ].join(" ")}
+              >
+                {link.isActive && (
+                  <motion.span
+                    layoutId="navbar-active-pill"
+                    transition={{ type: "spring", stiffness: 320, damping: 30 }}
+                    className="absolute inset-0 z-0 rounded-full bg-primary/15 border border-primary/25"
+                  />
+                )}
+                <span className="relative z-10">{link.label}</span>
+              </Link>
+            ))}
           </nav>
 
           {/* ── ACTIONS ── */}
-          <div className="flex shrink-0 items-center gap-1.5 pr-0.5">
+          <div className="relative z-10 flex shrink-0 items-center gap-1.5 sm:gap-2">
             {user ? (
               <Button
                 asChild
                 variant="outline"
                 size="sm"
                 className={[
-                  "h-7 rounded-full px-2.5 text-[11.5px] font-medium active:scale-[0.98]",
+                  "h-7 rounded-full px-2.5 text-xs font-medium active:scale-[0.98]",
                   pathname === "/dashboard"
-                    ? "border-[#FF4D1F]/40 bg-[#FF4D1F]/15 text-[#FF4D1F]"
-                    : "border-black/10 bg-transparent text-[#1B171C]/80 hover:bg-black/5 hover:text-[#1B171C] dark:border-white/10 dark:text-[#EDE7DC]/80 dark:hover:bg-white/5 dark:hover:text-[#EDE7DC]",
+                    ? "border-primary/40 bg-primary/10 text-foreground"
+                    : "border-border bg-transparent text-foreground/80 hover:bg-secondary hover:text-foreground",
                 ].join(" ")}
               >
                 <Link href="/dashboard">Dashboard</Link>
@@ -124,8 +156,8 @@ export function Navbar({ user: userProp }: NavbarProps) {
               <CreepyButton
                 type="button"
                 onClick={() => setAuthDialogOpen(true)}
-                className="rounded-full text-[11px] min-w-[5.75em]"
-                coverClassName="rounded-full px-2.5 py-1 text-[11px] font-semibold min-w-[5.75em]"
+                className="rounded-full text-[11px] min-w-[5.25em]"
+                coverClassName="rounded-full px-2.5 py-1 text-[11px] font-semibold min-w-[5.25em]"
               >
                 Sign In
               </CreepyButton>
@@ -134,10 +166,10 @@ export function Navbar({ user: userProp }: NavbarProps) {
             <Button
               asChild
               size="sm"
-              className="group h-7 rounded-full bg-[#FF4D1F] px-2.5 text-[11.5px] font-semibold text-white dark:text-[#111013] shadow-[0_6px_18px_-10px_rgba(255,77,31,0.7)] transition-all duration-200 hover:bg-[#E84317] active:scale-[0.98]"
+              className="group h-7 rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground shadow-sm transition-all duration-200 hover:bg-primary-hover active:scale-[0.98]"
             >
               <Link href="/bid?scope=national">
-                List
+                <span>List</span>
                 <span className="hidden sm:inline">&nbsp;Business</span>
                 <ArrowRight className="ml-1 h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5" />
               </Link>
@@ -151,47 +183,50 @@ export function Navbar({ user: userProp }: NavbarProps) {
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileOpen}
-              className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-black/10 bg-black/[0.03] text-foreground transition-colors hover:bg-black/[0.06] dark:border-white/10 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] md:hidden"
+              className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-secondary/80 text-foreground transition-colors hover:bg-secondary md:hidden"
             >
               {mobileOpen ? <X className="h-3.5 w-3.5" /> : <Menu className="h-3.5 w-3.5" />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Sheet below pill (per design.md) */}
-        {mobileOpen && (
-          <div className="mt-2 rounded-3xl border border-black/[0.08] bg-white/95 p-3 shadow-2xl backdrop-blur-2xl dark:border-white/[0.08] dark:bg-[#161419]/95 md:hidden">
-            <nav className="flex flex-col gap-1">
-              {navLinks.map((link) => {
-                const active =
-                  (link.match === "/bid" && pathname === "/bid") ||
-                  pathname === link.href;
-                return (
+        {/* Mobile Sheet below pill */}
+        <AnimatePresence>
+          {mobileOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -8, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -6, scale: 0.98 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-2 rounded-3xl border border-border bg-card/95 p-3 shadow-2xl backdrop-blur-2xl md:hidden"
+            >
+              <nav className="flex flex-col gap-1">
+                {navLinks.map((link) => (
                   <Link
                     key={link.href}
                     href={link.href}
                     onClick={() => setMobileOpen(false)}
                     className={[
                       "rounded-2xl px-3.5 py-2 text-xs font-semibold transition-colors",
-                      active
-                        ? "bg-[#FF4D1F]/15 text-[#FF4D1F]"
-                        : "text-foreground/80 hover:bg-secondary",
+                      link.isActive
+                        ? "bg-secondary text-foreground"
+                        : "text-foreground/75 hover:bg-secondary/70 hover:text-foreground",
                     ].join(" ")}
                   >
                     {link.label}
                   </Link>
-                );
-              })}
-            </nav>
-          </div>
-        )}
+                ))}
+              </nav>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </header>
 
       {/* Sign-In Choice Modal: Google OAuth or Manual Sign In */}
       <Dialog open={authDialogOpen} onOpenChange={setAuthDialogOpen}>
         <DialogContent className="max-w-sm rounded-3xl border-border/80 bg-card/95 p-6 backdrop-blur-2xl">
           <DialogHeader className="space-y-1.5 text-center sm:text-center">
-            <div className="mx-auto mb-1 flex h-9 w-9 items-center justify-center rounded-full bg-[#FF4D1F] text-xs font-black text-white dark:text-[#111013]">
+            <div className="font-pixel mx-auto mb-1 flex h-9 w-9 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
               IB
             </div>
             <DialogTitle className="text-lg font-bold tracking-tight">
@@ -222,7 +257,7 @@ export function Navbar({ user: userProp }: NavbarProps) {
                 setAuthDialogOpen(false);
                 router.push(`/login?next=${encodeURIComponent(nextAfterLogin)}`);
               }}
-              className="h-10 w-full rounded-xl bg-[#FF4D1F] text-xs font-semibold text-white dark:text-[#111013] hover:bg-[#E84317] active:scale-[0.98]"
+              className="h-10 w-full rounded-xl bg-primary text-xs font-semibold text-primary-foreground hover:bg-primary-hover active:scale-[0.98]"
             >
               <Mail className="mr-2 h-3.5 w-3.5" />
               Manual Sign In (Email &amp; Password)
@@ -234,7 +269,7 @@ export function Navbar({ user: userProp }: NavbarProps) {
             <Link
               href="/register"
               onClick={() => setAuthDialogOpen(false)}
-              className="font-semibold text-[#FF4D1F] underline"
+              className="font-semibold text-foreground underline"
             >
               Create an account
             </Link>{" "}

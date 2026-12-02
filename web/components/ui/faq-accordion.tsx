@@ -59,8 +59,8 @@ export function FaqAccordion({
                   "flex flex-row items-center justify-start w-full min-h-[58px] py-4 relative m-0 px-4 pl-14 cursor-pointer",
                   "border-l-[6px] md:border-l-[8px] transition-colors duration-200 text-left outline-none text-sm md:text-base",
                   isActive 
-                    ? "border-l-[#FF4D1F] bg-[#FF4D1F]/[0.07] dark:bg-[#FF4D1F]/[0.09] text-foreground font-semibold" 
-                    : "border-l-border bg-transparent text-muted-foreground hover:border-l-[#FF4D1F]/60 hover:text-foreground hover:bg-card/60"
+                    ? "border-l-primary bg-primary/[0.07] dark:bg-primary/[0.09] text-foreground font-semibold" 
+                    : "border-l-border bg-transparent text-muted-foreground hover:border-l-primary/60 hover:text-foreground hover:bg-card/60"
                 )}
                 onClick={() => toggleItem(index)}
                 aria-expanded={isActive}
@@ -69,7 +69,7 @@ export function FaqAccordion({
                 <span 
                   className={cn(
                     "absolute left-4 md:left-5 top-1/2 -translate-y-1/2 transition-all duration-200 leading-none",
-                    isActive ? "text-[28px] md:text-[34px] font-normal text-[#FF4D1F]" : "text-[22px] md:text-[26px] font-normal text-muted-foreground"
+                    isActive ? "text-[28px] md:text-[34px] font-normal text-primary" : "text-[22px] md:text-[26px] font-normal text-muted-foreground"
                   )}
                 >
                   {isActive ? "-" : "+"}
@@ -81,7 +81,7 @@ export function FaqAccordion({
                 <span 
                   className={cn(
                     "absolute right-6 block w-2 h-2 border-t-[2.5px] border-r-[2.5px] transition-transform duration-200 ease-in-out",
-                    isActive ? "rotate-[-44deg] border-[#FF4D1F]" : "rotate-[133deg] border-muted-foreground"
+                    isActive ? "rotate-[-44deg] border-primary" : "rotate-[133deg] border-muted-foreground"
                   )}
                 />
               </button>
@@ -90,7 +90,7 @@ export function FaqAccordion({
                 className={cn(
                   "grid transition-all duration-300 ease-in-out w-full",
                   "border-l-[6px] md:border-l-[8px]",
-                  isActive ? "grid-rows-[1fr] border-l-[#FF4D1F] bg-[#FF4D1F]/[0.05] dark:bg-[#FF4D1F]/[0.07]" : "grid-rows-[0fr] border-l-border bg-transparent"
+                  isActive ? "grid-rows-[1fr] border-l-primary bg-primary/[0.05] dark:bg-primary/[0.07]" : "grid-rows-[0fr] border-l-border bg-transparent"
                 )}
               >
                 <div className="overflow-hidden">

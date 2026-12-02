@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import SocialFlipButton from "@/components/ui/social-flip-button";
+import { Reveal } from "@/components/ui/reveal";
 
 const FOOTER_COLUMNS = [
   {
@@ -33,16 +34,17 @@ export function Footer() {
     <footer className="mt-auto border-t border-border/70 bg-card/50 text-foreground">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         {/* Main Footer Grid */}
-        <div className="grid grid-cols-1 gap-12 py-12 sm:py-16 lg:grid-cols-12 border-b border-border/60">
+        <Reveal direction="up" distance={16} scale={1}>
+          <div className="grid grid-cols-1 gap-12 py-12 sm:py-16 lg:grid-cols-12 border-b border-border/60">
           {/* Brand + Social Flip Button */}
           <div className="lg:col-span-6 flex flex-col justify-between gap-8">
             <div className="space-y-3">
-              <Link href="/" className="inline-flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FF4D1F] text-xs font-black tracking-tight text-white dark:text-[#111013]">
+              <Link href="/" className="font-pixel inline-flex items-center gap-2.5">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-bold tracking-tight text-primary-foreground">
                   IB
                 </span>
-                <span className="text-xl font-bold tracking-[-0.02em] text-foreground">
-                  INDIA<span className="font-black text-[#FF4D1F]">bids</span>
+                <span className="text-xl font-bold tracking-[0.01em] text-foreground/70">
+                  INDIA<span className="text-foreground">bids</span>
                 </span>
               </Link>
               <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
@@ -65,7 +67,7 @@ export function Footer() {
           >
             {FOOTER_COLUMNS.map((col) => (
               <div key={col.heading} className="space-y-4">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#FF4D1F]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-primary">
                   {col.heading}
                 </p>
                 <ul className="space-y-2.5">
@@ -73,10 +75,10 @@ export function Footer() {
                     <li key={item.href}>
                       <Link
                         href={item.href}
-                        className="group flex items-center justify-between border-b border-border/50 pb-2 text-sm sm:text-base font-semibold tracking-tight text-foreground/85 transition-colors duration-200 hover:border-[#FF4D1F] hover:text-[#FF4D1F]"
+                        className="group flex items-center justify-between border-b border-border/50 pb-2 text-sm sm:text-base font-semibold tracking-tight text-foreground/85 transition-colors duration-200 hover:border-primary hover:text-primary"
                       >
                         <span>{item.label}</span>
-                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#FF4D1F]" />
+                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary" />
                       </Link>
                     </li>
                   ))}
@@ -84,7 +86,8 @@ export function Footer() {
               </div>
             ))}
           </nav>
-        </div>
+          </div>
+        </Reveal>
 
         {/* Bottom Meta Bar */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 py-6 text-xs text-muted-foreground">
@@ -103,10 +106,10 @@ export function Footer() {
             className="group inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors duration-200 hover:text-foreground"
           >
             <span>Made by</span>
-            <span className="font-semibold text-foreground transition-colors duration-200 group-hover:text-[#FF4D1F]">
+            <span className="font-semibold text-foreground transition-colors duration-200 group-hover:text-primary">
               Tejas | Developer
             </span>
-            <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#FF4D1F]" />
+            <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary" />
           </a>
         </div>
       </div>

@@ -124,7 +124,7 @@ const SocialFlipNode = ({
         {/* Back - Icon */}
         <div
           className={cn(
-            "absolute inset-0 flex items-center justify-center rounded-lg bg-[#FF4D1F] text-sm text-white dark:text-[#111013]",
+            "absolute inset-0 flex items-center justify-center rounded-lg bg-primary text-sm text-primary-foreground",
             backClassName
           )}
           style={{
@@ -168,7 +168,7 @@ export default function SocialFlipButton({
         <div className="pointer-events-none absolute -inset-[1px] overflow-hidden rounded-2xl">
           <motion.div
             className={cn(
-              "absolute top-0 left-0 h-[1px] w-full bg-gradient-to-r from-transparent via-[#FF4D1F]/60 to-transparent",
+              "absolute top-0 left-0 h-[1px] w-full bg-gradient-to-r from-transparent via-primary/60 to-transparent",
               lineClassName
             )}
             animate={{ x: ["-100%", "100%"] }}
@@ -180,7 +180,7 @@ export default function SocialFlipButton({
           />
           <motion.div
             className={cn(
-              "absolute bottom-0 left-0 h-[1px] w-full bg-gradient-to-r from-transparent via-[#FF4D1F]/60 to-transparent",
+              "absolute bottom-0 left-0 h-[1px] w-full bg-gradient-to-r from-transparent via-primary/60 to-transparent",
               lineClassName
             )}
             animate={{ x: ["100%", "-100%"] }}
