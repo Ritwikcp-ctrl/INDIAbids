@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { REAL_CATEGORIES } from "@/types/categories";
-import { ArrowUpRight, Radio, Crown } from "lucide-react";
+import { ArrowUpRight, Crown } from "lucide-react";
 
 export function Hall() {
   const featured = REAL_CATEGORIES.slice(0, 8);

@@ -239,7 +239,7 @@ export async function refresh(rawRefreshToken) {
                 revokedAt: now,
             },
         });
-        throw new AppError(401, "REFRESH_TOKEN_REUSE_DEDTECTED", "Session is no longer valid.");
+        throw new AppError(401, "REFRESH_TOKEN_REUSE_DETECTED", "Session is no longer valid.");
     }
     const newRefreshToken = generateRefreshToken();
     const newTokenHash = hashRefreshToken(newRefreshToken);

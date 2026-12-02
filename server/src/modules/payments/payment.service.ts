@@ -271,14 +271,20 @@ export async function verifyPayment(input: VerifyPaymentInput) {
 
   const payment = await prisma.payment.findUnique({
     where: { providerOrderId: input.razorpayOrderId },
-    select: { id: true, amountPaise: true, currency: true, status: true },
+    select: {
+      id: true,
+      amountPaise: true,
+      currency: true,
+      status: true,
+      providerOrderId: true,
+    },
   });
 
   if (!payment) {
     throw new AppError(404, "PAYMENT_NOT_FOUND", "Payment record not found for this order.");
   }
 
-  if (payment.status === "FAILED") {
+  if (payment.status === "FAILED" && !payment.providerOrderId) {
     throw new AppError(409, "PAYMENT_FAILED", "This payment order has already failed.");
   }
 

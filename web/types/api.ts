@@ -165,7 +165,7 @@ export interface LeaderboardResponse {
 export interface PaymentVerifyResult {
   id?: string;
   paymentId: string;
-  status: "CREATED" | "PENDING" | "SUCCEEDED" | "FAILED";
+  status: "CREATED" | "PENDING" | "SUCCEEDED" | "FAILED" | "REFUND_PENDING" | "REFUNDED";
   amountPaise?: string;
   businessId?: string;
 }

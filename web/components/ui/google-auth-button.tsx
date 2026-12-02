@@ -1,9 +1,7 @@
 "use client";
 
+import { API_BASE } from "@/api/client";
 import { cn } from "@/lib/utils";
-
-const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api/v1";
 
 export function getGoogleAuthUrl(nextPath = "/dashboard"): string {
   const safeNext =

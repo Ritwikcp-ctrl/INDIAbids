@@ -102,6 +102,7 @@ app.use(
 app.use(cookieParser());
 
 
+app.use("/", healthRoutes);
 app.use("/api/v1", healthRoutes);
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/categories", categoryRoutes);

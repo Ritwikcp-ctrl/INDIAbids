@@ -60,6 +60,6 @@ A full source-level security and payment architecture audit was performed across
 ---
 
 ## Production Hardening Checklist
-- **Secrets Management:** Store `.env` secrets (`DATABASE_URL`, `ACCESS_TOKEN_SECRET`, `RAZORPAY_*`, `GOOGLE_CLIENT_SECRET`) in Vercel/Cloudflare/Zoho Vault or AWS Secrets Manager; never commit `.env`.
-- **WAF / Edge Protection:** Enable Cloudflare WAF / Bot Fight Mode in front of `api.indiabids.in` with rate-limit rules on `/api/v1/auth/*` and `/api/v1/bids`.
+- **Secrets Management:** Store `.env` secrets (`DATABASE_URL`, `ACCESS_TOKEN_SECRET`, `RAZORPAY_*`, `GOOGLE_CLIENT_SECRET`) in Vercel Environment Variables / Zoho Vault or AWS Secrets Manager; never commit `.env`.
+- **WAF / Edge Protection:** Enable Vercel Firewall / WAF (and reverse-proxy rate limiting) in front of `indiabids.in` and `api.indiabids.in` with rate-limit rules on `/api/v1/auth/*` and `/api/v1/bids`.
 - **Database Migrations:** Always run `npx prisma migrate deploy --config prisma7.config.ts` in CI/CD before starting the API server.

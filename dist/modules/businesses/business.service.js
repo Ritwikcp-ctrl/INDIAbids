@@ -271,8 +271,17 @@ export async function claimBusinessByManageToken(userId, token) {
     };
 }
 export async function updateBusiness(identifier, businessId, input) {
-    let whereClause = { id: businessId };
-    if (identifier.ownerId) {
+    let whereClause;
+    if (identifier.ownerId && identifier.manageToken) {
+        whereClause = {
+            id: businessId,
+            OR: [
+                { ownerId: identifier.ownerId },
+                { manageTokenHash: hashManageToken(identifier.manageToken) },
+            ],
+        };
+    }
+    else if (identifier.ownerId) {
         whereClause = { id: businessId, ownerId: identifier.ownerId };
     }
     else if (identifier.manageToken) {

@@ -69,7 +69,7 @@ services:
       args:
         NEXT_PUBLIC_API_URL: http://localhost:4000/api/v1
         NEXT_PUBLIC_RAZORPAY_KEY_ID: ${NEXT_PUBLIC_RAZORPAY_KEY_ID:-rzp_test_TVWGKXZsXZhrbd}
-        NEXT_PUBLIC_PORTFOLIO_URL: ${NEXT_PUBLIC_PORTFOLIO_URL:-https://tejas.dev}
+        NEXT_PUBLIC_PORTFOLIO_URL: ${NEXT_PUBLIC_PORTFOLIO_URL:-https://tejasportfoilo.vercel.app/}
     restart: unless-stopped
     depends_on:
       - api

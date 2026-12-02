@@ -27,7 +27,7 @@ import { Footer } from "@/components/ui/footer";
 export default function DashboardPage() {
   const { user, loading, logout } = useAuth();
   const router = useRouter();
-  const { data, isLoading, mutate } = useMyBusinesses();
+  const { data, isLoading, mutate } = useMyBusinesses(Boolean(user));
 
   const [claimToken, setClaimToken] = useState("");
   const [claiming, setClaiming] = useState(false);
@@ -212,7 +212,9 @@ export default function DashboardPage() {
                                 <Link
                                   href={`/bid?scope=${
                                     isNational ? "national" : "state"
-                                  }&state=${m.board.state || ""}&businessId=${b.id}`}
+                                  }&categorySlug=${encodeURIComponent(b.category.slug)}&state=${encodeURIComponent(
+                                    m.board.state || ""
+                                  )}&businessId=${encodeURIComponent(b.id)}`}
                                 >
                                   Raise <ArrowUpRight className="ml-0.5 h-3 w-3" />
                                 </Link>

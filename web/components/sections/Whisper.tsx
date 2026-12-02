@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/components/ui/lib/utils";
-import { ArrowRight, Flame, Sparkles, ShieldCheck } from "lucide-react";
+import { ArrowRight, Flame } from "lucide-react";
 
 export function Whisper() {
   return (

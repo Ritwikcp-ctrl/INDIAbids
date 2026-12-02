@@ -24,7 +24,9 @@ const FOOTER_COLUMNS = [
   },
 ];
 
-const PORTFOLIO_URL = process.env.NEXT_PUBLIC_PORTFOLIO_URL;
+const PORTFOLIO_URL =
+  process.env.NEXT_PUBLIC_PORTFOLIO_URL?.trim() ||
+  "https://tejasportfoilo.vercel.app/";
 
 export function Footer() {
   return (
@@ -94,31 +96,18 @@ export function Footer() {
             <span>Permanent Cumulative Spend · Zero Subscriptions</span>
           </div>
 
-          {PORTFOLIO_URL ? (
-            <a
-              href={PORTFOLIO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors duration-200 hover:text-foreground"
-            >
-              <span>Made by</span>
-              <span className="font-semibold text-foreground transition-colors duration-200 group-hover:text-[#FF4D1F]">
-                Tejas | Developer
-              </span>
-              <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#FF4D1F]" />
-            </a>
-          ) : (
-            <Link
-              href="/tejas"
-              className="group inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors duration-200 hover:text-foreground"
-            >
-              <span>Made by</span>
-              <span className="font-semibold text-foreground transition-colors duration-200 group-hover:text-[#FF4D1F]">
-                Tejas | Developer
-              </span>
-              <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#FF4D1F]" />
-            </Link>
-          )}
+          <a
+            href={PORTFOLIO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors duration-200 hover:text-foreground"
+          >
+            <span>Made by</span>
+            <span className="font-semibold text-foreground transition-colors duration-200 group-hover:text-[#FF4D1F]">
+              Tejas | Developer
+            </span>
+            <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#FF4D1F]" />
+          </a>
         </div>
       </div>
     </footer>

@@ -37,11 +37,12 @@ export async function placeBid(userId, input) {
             minBidPaise = 50000n;
         }
         else {
-            if (!input.state) {
+            const trimmedState = input.state?.trim();
+            if (!trimmedState) {
                 throw new AppError(400, "STATE_REQUIRED", "State is required for state boards.");
             }
-            key = `${category.slug}-${input.state.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
-            name = `${category.name} - ${input.state}`;
+            key = `${category.slug}-${trimmedState.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+            name = `${category.name} - ${trimmedState}`;
             minBidPaise = 10000n; // Default ₹100 for State
         }
         board = await prisma.board.upsert({
@@ -52,7 +53,7 @@ export async function placeBid(userId, input) {
                 key,
                 name,
                 scope,
-                state: scope === "STATE" ? input.state : null,
+                state: scope === "STATE" ? input.state?.trim() || null : null,
                 country: "IN",
                 minBidPaise,
                 bidIncrementPaise: 100n,
@@ -66,6 +67,37 @@ export async function placeBid(userId, input) {
     }
     if (board.status !== "ACTIVE") {
         throw new AppError(409, "BOARD_UNAVAILABLE", "This board is not currently accepting bids.");
+    }
+    // 1b. Check idempotency BEFORE creating any new Business/BoardMembership
+    if (input.idempotencyKey) {
+        const existingPayment = await prisma.payment.findUnique({
+            where: { idempotencyKey: input.idempotencyKey },
+            include: {
+                business: { select: { id: true, ownerId: true } },
+                membership: { select: { boardId: true } },
+            },
+        });
+        if (existingPayment) {
+            if (existingPayment.membership.boardId !== board.id ||
+                existingPayment.amountPaise !== input.amountPaise ||
+                (input.businessId && existingPayment.businessId !== input.businessId) ||
+                (existingPayment.business.ownerId && existingPayment.business.ownerId !== userId)) {
+                throw new AppError(409, "IDEMPOTENCY_CONFLICT", "Idempotency key was already used with different bid parameters.");
+            }
+            if (existingPayment.status === "FAILED" || !existingPayment.providerOrderId) {
+                throw new AppError(409, "PAYMENT_ALREADY_FAILED", "This payment attempt failed. Please submit a new bid request.");
+            }
+            return {
+                paymentId: existingPayment.id,
+                orderId: existingPayment.providerOrderId,
+                keyId: env.RAZORPAY_KEY_ID,
+                amountPaise: existingPayment.amountPaise.toString(),
+                currency: existingPayment.currency,
+                businessId: existingPayment.businessId,
+                boardId: board.id,
+                manageToken: undefined,
+            };
+        }
     }
     // 2. Resolve or Create Business
     let business = null;
@@ -169,56 +201,19 @@ export async function placeBid(userId, input) {
         },
     });
     // 4. Validate Minimum Bid
+    // Entering a board requires at least board.minBidPaise (₹500 National / ₹100 State).
+    // Subsequent top-ups on the same board require at least board.bidIncrementPaise (₹1).
     const currentSpend = membership.totalSpendPaise;
-    let minAdditional = 0n;
     if (currentSpend === 0n) {
-        minAdditional = board.minBidPaise;
-    }
-    const competitor = await prisma.boardMembership.findFirst({
-        where: {
-            boardId: board.id,
-            businessId: { not: business.id },
-            totalSpendPaise: { gt: 0n },
-            business: { status: "ACTIVE" },
-        },
-        orderBy: [
-            { totalSpendPaise: "desc" },
-            { lastBidAt: "asc" },
-            { id: "asc" },
-        ],
-        select: { totalSpendPaise: true },
-    });
-    if (competitor) {
-        const targetSpend = competitor.totalSpendPaise + board.bidIncrementPaise;
-        const required = targetSpend > currentSpend ? targetSpend - currentSpend : 0n;
-        if (required > minAdditional) {
-            minAdditional = required;
+        if (input.amountPaise < board.minBidPaise) {
+            throw new AppError(400, "BID_AMOUNT_TOO_LOW", `Minimum initial bid for this board is ₹${paiseToInr(board.minBidPaise)}.`, { minimumAdditionalPaise: board.minBidPaise.toString() });
         }
     }
-    // Enforce minimum bid on first placement
-    if (currentSpend === 0n && input.amountPaise < minAdditional) {
-        throw new AppError(400, "BID_AMOUNT_TOO_LOW", `Minimum initial bid for this board is ${paiseToInr(minAdditional)}.`, { minimumAdditionalPaise: minAdditional.toString() });
-    }
     else if (input.amountPaise < board.bidIncrementPaise) {
-        throw new AppError(400, "BID_AMOUNT_TOO_LOW", `Minimum bid increment is ${paiseToInr(board.bidIncrementPaise)}.`, { minimumAdditionalPaise: board.bidIncrementPaise.toString() });
+        throw new AppError(400, "BID_AMOUNT_TOO_LOW", `Minimum bid increment is ₹${paiseToInr(board.bidIncrementPaise)}.`, { minimumAdditionalPaise: board.bidIncrementPaise.toString() });
     }
     // 5. Create Payment record in Postgres
     const idempotencyKey = input.idempotencyKey || `bid_${randomUUID()}`;
-    const existingPayment = await prisma.payment.findUnique({
-        where: { idempotencyKey },
-    });
-    if (existingPayment) {
-        return {
-            paymentId: existingPayment.id,
-            orderId: existingPayment.providerOrderId,
-            keyId: env.RAZORPAY_KEY_ID,
-            amountPaise: existingPayment.amountPaise.toString(),
-            currency: existingPayment.currency,
-            businessId: existingPayment.businessId,
-            boardId: board.id,
-            manageToken: oneTimeManageToken ?? undefined,
-        };
-    }
     const payment = await prisma.payment.create({
         data: {
             businessId: business.id,
@@ -454,29 +449,31 @@ export async function getLeaderboard(boardId, limit = 50) {
             },
         },
     });
-    const membershipMap = new Map(memberships.map((m) => [m.businessId, m]));
-    const entries = redisEntries
-        .map((re) => {
-        const m = membershipMap.get(re.businessId);
-        if (!m || m.business.status !== "ACTIVE")
-            return null;
-        return {
-            rank: re.rank,
-            business: {
-                id: m.business.id,
-                name: m.business.name,
-                slug: m.business.slug,
-                website: m.business.website,
-                description: m.business.description,
-            },
-            totalSpend: {
-                paise: m.totalSpendPaise.toString(),
-                inr: paiseToInr(m.totalSpendPaise),
-            },
-            lastBidAt: m.lastBidAt?.toISOString() ?? null,
-        };
-    })
-        .filter((e) => e !== null);
+    const activeMemberships = memberships
+        .filter((m) => m.business.status === "ACTIVE" && m.totalSpendPaise > 0n)
+        .sort((a, b) => {
+        if (b.totalSpendPaise !== a.totalSpendPaise) {
+            return b.totalSpendPaise > a.totalSpendPaise ? 1 : -1;
+        }
+        const aTime = a.lastBidAt?.getTime() ?? Number.MAX_SAFE_INTEGER;
+        const bTime = b.lastBidAt?.getTime() ?? Number.MAX_SAFE_INTEGER;
+        return aTime - bTime;
+    });
+    const entries = activeMemberships.map((m, idx) => ({
+        rank: idx + 1,
+        business: {
+            id: m.business.id,
+            name: m.business.name,
+            slug: m.business.slug,
+            website: m.business.website,
+            description: m.business.description,
+        },
+        totalSpend: {
+            paise: m.totalSpendPaise.toString(),
+            inr: paiseToInr(m.totalSpendPaise),
+        },
+        lastBidAt: m.lastBidAt?.toISOString() ?? null,
+    }));
     return {
         board: {
             id: board.id,

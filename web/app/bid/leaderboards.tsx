@@ -53,11 +53,12 @@ export function LeaderboardView({
     return `${categorySlug}-${safeState}`;
   }, [categorySlug, scope, state]);
 
-  const { data: boardData, isLoading: isBoardLoading } = useBoardByKey(boardKey);
+  const { data: boardData, error: boardError, isLoading: isBoardLoading } = useBoardByKey(boardKey);
   const board = boardData?.board;
 
-  const { data: lbData, isLoading: isLbLoading } = useLeaderboard(board?.id ?? null);
+  const { data: lbData, error: lbError, isLoading: isLbLoading } = useLeaderboard(board?.id ?? null);
   const entries = useMemo(() => lbData?.leaderboard ?? [], [lbData?.leaderboard]);
+  const apiError = boardError || lbError;
 
   const filtered = useMemo(() => {
     return entries.filter((e) => {
@@ -236,6 +237,17 @@ export function LeaderboardView({
             <div className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-primary border-t-transparent mb-2" />
             <p>Loading live rankings…</p>
           </div>
+        ) : apiError ? (
+          <div className="py-14 px-6 text-center space-y-2">
+            <p className="text-sm font-semibold text-destructive">
+              Could not load board data
+            </p>
+            <p className="text-xs text-muted-foreground max-w-md mx-auto">
+              {apiError instanceof Error
+                ? apiError.message
+                : "Backend API or database is unreachable."}
+            </p>
+          </div>
         ) : filtered.length === 0 ? (
           <div className="py-16 px-6 text-center space-y-3">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-card border border-border">
@@ -307,7 +319,8 @@ export function LeaderboardView({
                         <span className="font-semibold text-foreground text-sm">
                           {item.business?.name}
                         </span>
-                        {item.business?.website && (
+                        {item.business?.website &&
+                          /^https?:\/\//i.test(item.business.website) && (
                           <a
                             href={item.business.website}
                             target="_blank"
@@ -345,10 +358,12 @@ export function LeaderboardView({
                           document.dispatchEvent(
                             new CustomEvent("indiabids:prefill-bid", {
                               detail: {
-                                businessId: item.business?.id,
-                                name: item.business?.name,
-                                slug: item.business?.slug,
-                                suggestedAmount: spendInr + 100,
+                                targetRank: item.rank,
+                                targetBusinessName: item.business?.name,
+                                suggestedAmount: Math.max(
+                                  minBidInr,
+                                  Math.ceil(spendInr) + 100
+                                ),
                               },
                             })
                           );

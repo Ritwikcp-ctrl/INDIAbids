@@ -10,6 +10,7 @@
     "prisma:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:migrate:deploy": "prisma migrate deploy --config prisma7.config.ts",
+    "db:sync": "tsx server/src/sync-schema.ts",
     "db:studio": "prisma studio",
     "test:e2e": "NODE_ENV=test tsx server/src/test.e2e.ts",
     "test:concurrency": "NODE_ENV=test tsx server/src/test.concurrency.ts"

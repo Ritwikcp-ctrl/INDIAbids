@@ -31,12 +31,14 @@ redis.on("error", (err) => {
   logger.warn({ err }, "Redis connection error, will retry");
 });
 
-// Reference timestamp in seconds (~2033) for tie-breaking
-export const MAX_TS = 2_000_000_000;
+// Reference timestamp in seconds (~2096) for tie-breaking
+export const MAX_TS = 4_000_000_000;
 
 /**
- * Composite score: totalSpendPaise * 1_000_000 + (MAX_TS - lastBidTsSeconds)
- * Tie-breaks by earliest timestamp (smaller timestamp => larger timeOffset => higher score).
+ * Composite score: totalSpendPaise + fractional tie-breaker in [0, 1).
+ * Because the time fraction is strictly < 1, higher totalSpendPaise ALWAYS outranks
+ * lower totalSpendPaise regardless of bid timestamps. Equal spends tie-break by
+ * earliest timestamp (smaller timestamp => larger timeFraction => higher score).
  */
 export function calculateLeaderboardScore(
   totalSpendPaise: bigint,
@@ -46,12 +48,15 @@ export function calculateLeaderboardScore(
   const lastBidTsSeconds = Math.floor(
     (lastBidAt ? lastBidAt.getTime() : Date.now()) / 1000
   );
-  const timeOffset = Math.max(0, MAX_TS - lastBidTsSeconds);
-  return spend * 1_000_000 + timeOffset;
+  const timeFraction = Math.min(
+    0.999999,
+    Math.max(0, MAX_TS - lastBidTsSeconds) / MAX_TS
+  );
+  return spend + timeFraction;
 }
 
 export function leaderboardKey(boardId: string): string {
-  return `leaderboard:${boardId}`;
+  return `leaderboard:v2:${boardId}`;
 }
 
 /**
@@ -191,7 +196,37 @@ export async function getBusinessRank(
     const zeroBasedRank = await redis.zrevrank(key, businessId);
     return zeroBasedRank === null ? null : zeroBasedRank + 1;
   } catch (err) {
-    logger.warn({ err, boardId, businessId }, "Redis zrevrank failed");
-    return null;
+    logger.warn({ err, boardId, businessId }, "Redis zrevrank failed, falling back to Postgres");
+    const target = await prisma.boardMembership.findUnique({
+      where: {
+        businessId_boardId: { businessId, boardId },
+      },
+      select: {
+        totalSpendPaise: true,
+        lastBidAt: true,
+        business: { select: { status: true } },
+      },
+    });
+    if (!target || target.totalSpendPaise <= 0n || target.business.status !== "ACTIVE") {
+      return null;
+    }
+    const aheadCount = await prisma.boardMembership.count({
+      where: {
+        boardId,
+        business: { status: "ACTIVE" },
+        OR: [
+          { totalSpendPaise: { gt: target.totalSpendPaise } },
+          ...(target.lastBidAt
+            ? [
+                {
+                  totalSpendPaise: target.totalSpendPaise,
+                  lastBidAt: { lt: target.lastBidAt },
+                },
+              ]
+            : []),
+        ],
+      },
+    });
+    return aheadCount + 1;
   }
 }

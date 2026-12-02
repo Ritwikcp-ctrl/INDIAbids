@@ -7,7 +7,8 @@ let server;
 async function startServer() {
     try {
         await prisma.$connect();
-        logger.info("Database connection established");
+        await prisma.$queryRaw `SELECT 1`;
+        logger.info("Database connection established and verified");
         const listenPort = Number(process.env.X_ZOHO_CATALYST_LISTEN_PORT || env.PORT);
         server = app.listen(listenPort, "0.0.0.0", () => {
             logger.info({

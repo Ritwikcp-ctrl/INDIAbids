@@ -1,29 +1,47 @@
 import { Router } from "express";
 import { prisma } from "../lib/prisma";
-import { success } from "zod";
+import { redis } from "../lib/redis";
+import { logger } from "../lib/logger";
 const router = Router();
 router.get("/health", (req, res) => {
     res.status(200).json({
         success: true,
         data: {
             status: "ok",
-            sevice: "INDIAbids-api",
+            service: "INDIAbids-api",
         },
     });
 });
-router.get("/ready", async (req, res, next) => {
+router.get("/ready", async (req, res) => {
     try {
         await prisma.$queryRaw `SELECT 1`;
+        let redisStatus = "degraded";
+        try {
+            const pong = await redis.ping();
+            if (pong === "PONG")
+                redisStatus = "connected";
+        }
+        catch {
+            redisStatus = "degraded";
+        }
         res.status(200).json({
             success: true,
             data: {
                 status: "ready",
                 database: "connected",
+                redis: redisStatus,
             },
         });
     }
     catch (error) {
-        next(error);
+        logger.error({ err: error }, "Readiness check failed");
+        res.status(503).json({
+            success: false,
+            error: {
+                code: "SERVICE_UNAVAILABLE",
+                message: "Database readiness check failed.",
+            },
+        });
     }
 });
 export default router;

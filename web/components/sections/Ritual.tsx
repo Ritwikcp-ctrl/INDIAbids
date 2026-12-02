@@ -11,7 +11,7 @@ import { Progress } from "@/components/ui/progress";
 import { Slider } from "@/components/ui/slider";
 import { formatInr } from "@/components/ui/lib/money";
 import { REAL_CATEGORIES } from "@/types/categories";
-import { Terminal, Shield, Zap, Sparkles, ArrowRight } from "lucide-react";
+import { Terminal } from "lucide-react";
 
 const steps = ["SELECT SECTOR", "STAKE ALLOCATION", "BRAND PROTOCOL"] as const;
 

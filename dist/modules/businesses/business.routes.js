@@ -30,12 +30,25 @@ const updateBusinessLimiter = rateLimit({
         },
     },
 });
+const manageLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 60,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        success: false,
+        error: {
+            code: "RATE_LIMITED",
+            message: "Too many listing management requests. Please try again later.",
+        },
+    },
+});
 // Strict gate for authenticated user's listings
 router.get("/mine", requireAuth, listMyBusinesses);
 // Manage listing anonymously via one-time token
-router.get("/manage/:token", getBusinessByManageToken);
+router.get("/manage/:token", manageLimiter, getBusinessByManageToken);
 // Claim listing: requires auth, sets ownerId, nulls manageTokenHash (old URL 404s)
-router.post("/manage/:token/claim", requireAuth, claimBusinessByManageToken);
+router.post("/manage/:token/claim", manageLimiter, requireAuth, claimBusinessByManageToken);
 // Create business (optional auth)
 router.post("/", attachUser, createBusinessLimiter, createBusiness);
 // Update business (auth or manageToken)

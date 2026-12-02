@@ -54,13 +54,17 @@ export function useQuote(
 ) {
   return useSWR<{ quote: Quote }>(
     boardId ? [`/bids/${boardId}/quote`, body?.businessId, body?.manageToken] : null,
-    ([path]) => api.post(path, body || {})
+    ([path, businessId, manageToken]) =>
+      api.post(path, {
+        ...(businessId ? { businessId } : {}),
+        ...(manageToken ? { manageToken } : {}),
+      })
   );
 }
 
-export function useMyBusinesses() {
+export function useMyBusinesses(enabled = true) {
   return useSWR<{ businesses: ManagedBusinessResponse[] }>(
-    "/businesses/mine",
+    enabled ? "/businesses/mine" : null,
     getFetcher
   );
 }

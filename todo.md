@@ -10,6 +10,6 @@
 - [x] **Automated Deployment Script**: Added `scripts/deploy.sh` running preflight checks, migrations, backend build, and frontend lint/typecheck/build.
 
 ## External Infrastructure Setup (At Hosting Time)
-- [ ] **WAF & Edge Rules**: Enable Cloudflare WAF / DDoS rules in front of `api.indiabids.in` and `indiabids.in`.
+- [ ] **WAF & Edge Rules**: Enable Vercel Firewall / WAF & DDoS rules in front of `indiabids.in` and `api.indiabids.in`.
 - [ ] **Centralized Log Shipping**: Connect Datadog / Logtail collector to stdout JSON logs from `pino-http`.
 - [ ] **Secret Manager & DB Backups**: Store production `.env` secrets in host vault / secret manager and enable automated daily PostgreSQL snapshots.

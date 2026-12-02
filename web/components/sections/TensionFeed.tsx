@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { REAL_CATEGORIES } from "@/types/categories";
-import { ArrowUpRight, Search, Terminal, Cpu } from "lucide-react";
+import { ArrowUpRight, Search, Cpu } from "lucide-react";
 
 export function TensionFeed() {
   const [search, setSearch] = useState("");

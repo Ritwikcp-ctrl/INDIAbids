@@ -10,9 +10,10 @@ import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { formatInr } from "@/components/ui/lib/money";
 import { api } from "@/api/client";
+import { useMyBusinesses } from "@/api/hooks";
 import { loadRazorpay } from "@/api/razorpay";
 import { useAuth } from "@/auth/auth-provider";
-import { ShieldCheck, UserCheck, ArrowRight, Lock } from "lucide-react";
+import { ShieldCheck, UserCheck, ArrowRight, Lock, X } from "lucide-react";
 import type { Scope } from "@/types/api";
 import { REAL_CATEGORIES } from "@/types/categories";
 
@@ -21,6 +22,8 @@ interface BidFormProps {
   state: string;
   categorySlug: string;
   onCategoryChange: (slug: string) => void;
+  initialBusinessId?: string;
+  initialWebsite?: string;
 }
 
 interface BidCreateResponse {
@@ -36,46 +39,80 @@ export function BidForm({
   scope,
   state,
   categorySlug,
+  initialBusinessId,
+  initialWebsite,
 }: BidFormProps) {
   const router = useRouter();
   const { user } = useAuth();
+  const { data: myBizData } = useMyBusinesses(Boolean(user));
 
   const currentCategory =
     REAL_CATEGORIES.find((c) => c.slug === categorySlug) || REAL_CATEGORIES[0];
 
+  // Existing listing target if raising from Dashboard
+  const [targetBusinessId, setTargetBusinessId] = useState<string | null>(
+    initialBusinessId ?? null
+  );
+
+  const targetBusiness = myBizData?.businesses.find(
+    (b) => b.id === targetBusinessId
+  );
+
   // Form state
-  const [name, setName] = useState("");
-  const [website, setWebsite] = useState("");
-  const [description, setDescription] = useState("");
+  const [nameOverride, setNameOverride] = useState<string | null>(null);
+  const [websiteOverride, setWebsiteOverride] = useState<string | null>(
+    initialWebsite ?? null
+  );
+  const [descriptionOverride, setDescriptionOverride] = useState<string | null>(
+    null
+  );
   const [emailOverride, setEmailOverride] = useState<string | null>(null);
+
+  const name = nameOverride ?? targetBusiness?.name ?? "";
+  const website = websiteOverride ?? targetBusiness?.website ?? "";
+  const description = descriptionOverride ?? targetBusiness?.description ?? "";
   const contactEmail = emailOverride ?? user?.email ?? "";
   const [contactPhone] = useState("");
 
-  // Existing listing target if outbidding
-  const [targetBusinessId, setTargetBusinessId] = useState<string | null>(null);
+  // Check if targetBusiness already has active spend on this exact board
+  const existingMembership = targetBusiness?.memberships.find((m) => {
+    if (targetBusiness.category.slug !== categorySlug) return false;
+    if (m.board.scope !== scope) return false;
+    if (scope === "STATE") {
+      return (m.board.state || "").toLowerCase() === state.toLowerCase();
+    }
+    return true;
+  });
+  const hasExistingSpendOnBoard = Boolean(
+    existingMembership && BigInt(existingMembership.totalSpendPaise) > BigInt(0)
+  );
 
   // Amount in INR
-  const minBidInr = scope === "NATIONAL" ? 500 : 100;
-  const [amount, setAmount] = useState(minBidInr);
+  const minBidInr = hasExistingSpendOnBoard ? 1 : scope === "NATIONAL" ? 500 : 100;
+  const [amount, setAmount] = useState(scope === "NATIONAL" ? 500 : 100);
   const effectiveAmount = Math.max(amount, minBidInr);
+  const sliderMax = Math.max(minBidInr * 25, effectiveAmount * 2, 2500);
   const [busy, setBusy] = useState(false);
 
-  // Listen to prefill events from leaderboard
+  // Listen to prefill events from leaderboard ("Outbid" button)
   useEffect(() => {
     const handler = (e: Event) => {
       const detail = (
         e as CustomEvent<{
-          businessId?: string;
-          name?: string;
-          slug?: string;
+          targetRank?: number;
+          targetBusinessName?: string;
           suggestedAmount?: number;
         }>
       ).detail;
 
-      if (detail.name) setName(detail.name);
-      if (detail.businessId) setTargetBusinessId(detail.businessId);
       if (detail.suggestedAmount) {
-        setAmount(Math.max(detail.suggestedAmount, minBidInr));
+        const nextAmount = Math.max(detail.suggestedAmount, minBidInr);
+        setAmount(nextAmount);
+        if (detail.targetBusinessName && detail.targetRank) {
+          toast.info(
+            `Bid set to ${formatInr(nextAmount)} to overtake #${detail.targetRank} (${detail.targetBusinessName})`
+          );
+        }
       }
 
       document
@@ -107,18 +144,26 @@ export function BidForm({
 
     try {
       const amountPaise = String(Math.round(effectiveAmount * 100));
+      const idempotencyKey =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? `bid_${crypto.randomUUID()}`
+          : undefined;
 
       const res = await api.post<BidCreateResponse>("/bids", {
-        name: trimmedName,
-        website: website.trim() || undefined,
-        description: description.trim() || undefined,
-        contactEmail: contactEmail.trim(),
-        contactPhone: contactPhone.trim() || undefined,
+        ...(targetBusinessId
+          ? { businessId: targetBusinessId }
+          : {
+              name: trimmedName,
+              website: website.trim() || undefined,
+              description: description.trim() || undefined,
+              contactEmail: contactEmail.trim(),
+              contactPhone: contactPhone.trim() || undefined,
+            }),
         categorySlug,
         scope,
         state: scope === "STATE" ? state : undefined,
-        businessId: targetBusinessId || undefined,
         amountPaise,
+        idempotencyKey,
       });
 
       // Anonymous users receive one-time manageToken
@@ -127,9 +172,13 @@ export function BidForm({
       }
 
       const razorpayKey =
-        res.keyId ||
-        process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ||
-        "rzp_test_TVWGKXZsXZhrbd";
+        res.keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+
+      if (!razorpayKey) {
+        toast.error("Razorpay key is not configured. Please contact support.");
+        setBusy(false);
+        return;
+      }
 
       // Load Razorpay Checkout modal
       try {
@@ -213,6 +262,26 @@ export function BidForm({
 
       <div className="pt-4">
         <form onSubmit={handleSubmit} className="space-y-4">
+          {targetBusinessId && (
+            <div className="rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-xs flex items-center justify-between gap-2">
+              <span className="text-foreground">
+                Raising spend for <strong>{targetBusiness?.name || "selected listing"}</strong>
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setTargetBusinessId(null);
+                  setNameOverride("");
+                  setWebsiteOverride("");
+                  setDescriptionOverride("");
+                }}
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
+              >
+                <X className="h-3 w-3" /> New listing
+              </button>
+            </div>
+          )}
+
           {/* Target Board Summary */}
           <div className="rounded-lg bg-card/60 p-3 border border-border/60 text-xs flex justify-between items-center">
             <span className="text-muted-foreground">Target Board:</span>
@@ -221,46 +290,50 @@ export function BidForm({
             </span>
           </div>
 
-          {/* Business Name */}
-          <div className="space-y-1">
-            <Label className="text-xs font-semibold text-foreground">
-              Business or Brand Name
-            </Label>
-            <Input
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Acme Technologies"
-              className="h-9 text-xs bg-background"
-            />
-          </div>
+          {!targetBusinessId && (
+            <>
+              {/* Business Name */}
+              <div className="space-y-1">
+                <Label className="text-xs font-semibold text-foreground">
+                  Business or Brand Name
+                </Label>
+                <Input
+                  required
+                  value={name}
+                  onChange={(e) => setNameOverride(e.target.value)}
+                  placeholder="e.g. Acme Technologies"
+                  className="h-9 text-xs bg-background"
+                />
+              </div>
 
-          {/* Website URL */}
-          <div className="space-y-1">
-            <Label className="text-xs font-semibold text-foreground">
-              Website or Profile Link
-            </Label>
-            <Input
-              type="url"
-              value={website}
-              onChange={(e) => setWebsite(e.target.value)}
-              placeholder="https://yourbrand.in"
-              className="h-9 text-xs bg-background"
-            />
-          </div>
+              {/* Website URL */}
+              <div className="space-y-1">
+                <Label className="text-xs font-semibold text-foreground">
+                  Website or Profile Link
+                </Label>
+                <Input
+                  type="url"
+                  value={website}
+                  onChange={(e) => setWebsiteOverride(e.target.value)}
+                  placeholder="https://yourbrand.in"
+                  className="h-9 text-xs bg-background"
+                />
+              </div>
 
-          {/* Short Description */}
-          <div className="space-y-1">
-            <Label className="text-xs font-semibold text-foreground">
-              Tagline / Short Description (Optional)
-            </Label>
-            <Input
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="e.g. India's fastest B2B logistics network"
-              className="h-9 text-xs bg-background"
-            />
-          </div>
+              {/* Short Description */}
+              <div className="space-y-1">
+                <Label className="text-xs font-semibold text-foreground">
+                  Tagline / Short Description (Optional)
+                </Label>
+                <Input
+                  value={description}
+                  onChange={(e) => setDescriptionOverride(e.target.value)}
+                  placeholder="e.g. India's fastest B2B logistics network"
+                  className="h-9 text-xs bg-background"
+                />
+              </div>
+            </>
+          )}
 
           {/* Receipt Email */}
           <div className="space-y-1">
@@ -277,18 +350,33 @@ export function BidForm({
 
           {/* Bid Amount & Quick Bump Chips */}
           <div className="space-y-2 pt-3 border-t border-border/50">
-            <div className="flex items-center justify-between">
-              <Label className="text-xs font-semibold text-foreground">Your Bid Amount</Label>
-              <span className="font-bold text-base text-foreground tabular-nums">
-                {formatInr(effectiveAmount)}
-              </span>
+            <div className="flex items-center justify-between gap-2">
+              <Label htmlFor="bid-amount-input" className="text-xs font-semibold text-foreground">
+                Your Bid Amount (₹)
+              </Label>
+              <div className="flex items-center gap-1.5">
+                <Input
+                  id="bid-amount-input"
+                  type="number"
+                  min={minBidInr}
+                  step={1}
+                  value={effectiveAmount}
+                  onChange={(e) => {
+                    const next = Number(e.target.value);
+                    if (Number.isFinite(next)) {
+                      setAmount(Math.max(0, Math.round(next)));
+                    }
+                  }}
+                  className="h-8 w-28 text-right font-bold text-sm tabular-nums bg-background"
+                />
+              </div>
             </div>
 
             <Slider
               min={minBidInr}
-              max={minBidInr * 25}
-              step={50}
-              value={[effectiveAmount]}
+              max={sliderMax}
+              step={minBidInr === 1 ? 10 : 50}
+              value={[Math.min(effectiveAmount, sliderMax)]}
               onValueChange={([val]) => setAmount(val)}
               className="py-1.5"
             />
@@ -298,7 +386,7 @@ export function BidForm({
                 <button
                   key={bump}
                   type="button"
-                  className="rounded border border-border/80 bg-background hover:bg-muted text-muted-foreground hover:text-foreground text-[11px] h-7 font-semibold transition-all"
+                  className="rounded border border-border/80 bg-background hover:bg-muted text-muted-foreground hover:text-foreground text-[11px] h-7 font-semibold transition-all cursor-pointer"
                   onClick={() => setAmount((curr) => Math.max(curr, minBidInr) + bump)}
                 >
                   +{bump}

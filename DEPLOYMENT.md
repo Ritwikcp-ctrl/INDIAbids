@@ -28,17 +28,14 @@ Set these environment variables on your chosen host:
 ### Option A: Vercel (Recommended for Next.js)
 1. Import the repository in Vercel and set **Root Directory** to `web`.
 2. Framework Preset: **Next.js** (Build command `npm run build`, Install `npm install`).
-3. Add the environment variables above and deploy.
-
-### Option B: Cloudflare Pages
-1. In Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages**, set **Root directory** to `web`, build command `npm run build`, output `.next`.
-2. Or deploy from CLI inside `web/`:
+3. Add the environment variables above (`NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_RAZORPAY_KEY_ID`, `NEXT_PUBLIC_PORTFOLIO_URL`) and deploy.
+4. Or deploy from CLI inside `web/`:
    ```bash
-   cd web && npm run build && npx wrangler pages deploy .next --project-name=indiabids-web
+   cd web
+   npx vercel --prod
    ```
-   (See `web/wrangler.toml` and `CLOUDFLARE_DEPLOYMENT.md` for full details.)
 
-### Option C: Zoho Catalyst (AppSail for Next.js SSR + Express API)
+### Option B: Zoho Catalyst (AppSail for Next.js SSR + Express API)
 1. **Frontend AppSail Service** (Node.js runtime, source directory `web/`):
    - Build command: `npm install && npm run build`
    - Start command: `npm run start -- -H 0.0.0.0 -p ${X_ZOHO_CATALYST_LISTEN_PORT:-3000}`

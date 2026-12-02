@@ -110,51 +110,60 @@ export async function listBoards(query) {
     });
 }
 export async function getBoardByKey(key) {
-    let board = await prisma.board.findFirst({
-        where: {
+    const existing = await prisma.board.findUnique({
+        where: { key },
+        select: boardSelect,
+    });
+    if (existing) {
+        if (existing.status !== "ACTIVE") {
+            throw new AppError(404, "BOARD_NOT_FOUND", "Board not found.");
+        }
+        return existing;
+    }
+    // Attempt auto-resolution from key (handles multi-word states like madhya-pradesh)
+    const isNational = key.endsWith("-national");
+    const categories = await prisma.category.findMany({
+        select: { id: true, name: true, slug: true },
+    });
+    const matchedCategory = isNational
+        ? categories.find((c) => `${c.slug}-national` === key)
+        : categories
+            .filter((c) => key.startsWith(`${c.slug}-`))
+            .sort((a, b) => b.slug.length - a.slug.length)[0];
+    if (!matchedCategory) {
+        throw new AppError(404, "BOARD_NOT_FOUND", "Board not found.");
+    }
+    const statePart = isNational
+        ? null
+        : key.slice(matchedCategory.slug.length + 1).trim();
+    if (!isNational && !statePart) {
+        throw new AppError(404, "BOARD_NOT_FOUND", "Board not found.");
+    }
+    const stateName = statePart
+        ? statePart
+            .split("-")
+            .filter(Boolean)
+            .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+            .join(" ")
+        : null;
+    return prisma.board.upsert({
+        where: { key },
+        update: {},
+        create: {
+            categoryId: matchedCategory.id,
             key,
+            name: isNational
+                ? `${matchedCategory.name} - National`
+                : `${matchedCategory.name} - ${stateName || "State"}`,
+            scope: isNational ? "NATIONAL" : "STATE",
+            state: stateName,
+            country: "IN",
+            minBidPaise: isNational ? 50000n : 10000n,
+            bidIncrementPaise: 100n,
             status: "ACTIVE",
         },
         select: boardSelect,
     });
-    if (!board) {
-        // If board is not found, attempt auto-resolution from key
-        const isNational = key.endsWith("-national");
-        const categorySlug = isNational
-            ? key.replace(/-national$/, "")
-            : key.split("-").slice(0, -1).join("-");
-        const category = await prisma.category.findUnique({
-            where: { slug: categorySlug },
-        });
-        if (category) {
-            const statePart = isNational ? null : key.slice(categorySlug.length + 1);
-            const stateName = statePart
-                ? statePart
-                    .split("-")
-                    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-                    .join(" ")
-                : null;
-            const newBoard = await prisma.board.create({
-                data: {
-                    categoryId: category.id,
-                    key,
-                    name: isNational
-                        ? `${category.name} - National`
-                        : `${category.name} - ${stateName || "State"}`,
-                    scope: isNational ? "NATIONAL" : "STATE",
-                    state: stateName,
-                    country: "IN",
-                    minBidPaise: isNational ? 50000n : 10000n,
-                    bidIncrementPaise: 100n,
-                    status: "ACTIVE",
-                },
-                select: boardSelect,
-            });
-            return newBoard;
-        }
-        throw new AppError(404, "BOARD_NOT_FOUND", "Board not found.");
-    }
-    return board;
 }
 export function hasPrismaErrorCode(error) {
     return (typeof error === "object" &&

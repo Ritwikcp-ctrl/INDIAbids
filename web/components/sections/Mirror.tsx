@@ -5,7 +5,6 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -17,7 +16,7 @@ import {
 import { cn } from "@/components/ui/lib/utils";
 import { formatInr } from "@/components/ui/lib/money";
 import { REAL_CATEGORIES } from "@/types/categories";
-import { ArrowRight, Trophy, Crown, Crosshair, Sparkles } from "lucide-react";
+import { ArrowRight, Crown, Crosshair } from "lucide-react";
 
 export function Mirror() {
   const [url, setUrl] = useState("");

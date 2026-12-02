@@ -39,9 +39,15 @@ export const placeBidSchema = z.object({
     manageToken: z.string().trim().min(8).optional(),
     // New listing
     name: z.string().trim().min(2).max(120).optional(),
-    website: safeWebsite,
+    website: safeWebsite.transform((v) => (v === "" ? undefined : v)),
     description: z.string().trim().max(1000).optional(),
-    contactEmail: z.string().email().optional(),
+    contactEmail: z
+        .string()
+        .trim()
+        .email()
+        .optional()
+        .or(z.literal(""))
+        .transform((v) => (v === "" ? undefined : v)),
     contactPhone: z.string().trim().max(20).optional(),
     amountPaise: z.union([z.string(), z.number(), z.bigint()]).transform((val) => {
         try {
@@ -54,5 +60,5 @@ export const placeBidSchema = z.object({
             throw new Error("Invalid bid amount in paise.");
         }
     }),
-    idempotencyKey: z.string().optional(),
+    idempotencyKey: z.string().trim().min(8).max(128).optional(),
 });

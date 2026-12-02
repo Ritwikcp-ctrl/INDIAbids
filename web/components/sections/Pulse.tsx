@@ -4,9 +4,8 @@ import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/components/ui/lib/utils";
-import { Sparkles, ArrowRight, ShieldCheck, Flame, Zap, Radio, Crown, Award } from "lucide-react";
+import { ArrowRight, ShieldCheck, Zap, Crown } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────
 // SlotDigit — a single digit that slides between values with neon flare.

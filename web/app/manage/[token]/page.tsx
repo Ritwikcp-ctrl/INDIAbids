@@ -10,6 +10,7 @@ import { api } from "@/api/client";
 import { loadRazorpay } from "@/api/razorpay";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatInr } from "@/components/ui/lib/money";
 import {
@@ -66,17 +67,29 @@ export default function ManageListingPage() {
   }
 
   async function handleRaiseBid(boardId: string) {
+    if (!Number.isFinite(raiseAmount) || raiseAmount < 1) {
+      toast.error("Minimum raise amount is ₹1.");
+      return;
+    }
+
     setSubmittingBid(true);
     try {
       const res = await api.post<RaiseBidResponse>("/bids", {
         boardId,
         manageToken: token,
-        amountPaise: String(raiseAmount * 100),
+        amountPaise: String(Math.round(raiseAmount * 100)),
       });
+
+      const razorpayKey = res.keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+      if (!razorpayKey) {
+        toast.error("Razorpay key is not configured.");
+        setSubmittingBid(false);
+        return;
+      }
 
       await loadRazorpay();
       const rzp = new window.Razorpay({
-        key: res.keyId,
+        key: razorpayKey,
         amount: Number(res.amountPaise),
         currency: "INR",
         name: "INDIAbids",
@@ -263,11 +276,21 @@ export default function ManageListingPage() {
                       </Button>
                     ) : (
                       <div className="space-y-3 pt-2 border-t border-border/50">
-                        <div className="flex items-center justify-between text-xs">
-                          <Label className="text-xs">Raise by amount:</Label>
-                          <span className="font-bold text-foreground">
-                            {formatInr(raiseAmount)}
-                          </span>
+                        <div className="flex items-center justify-between text-xs gap-2">
+                          <Label className="text-xs">Raise by amount (₹):</Label>
+                          <Input
+                            type="number"
+                            min={1}
+                            step={1}
+                            value={raiseAmount}
+                            onChange={(e) => {
+                              const next = Number(e.target.value);
+                              if (Number.isFinite(next)) {
+                                setRaiseAmount(Math.max(1, Math.round(next)));
+                              }
+                            }}
+                            className="h-7 w-24 text-right font-bold text-xs tabular-nums bg-background"
+                          />
                         </div>
                         <div className="grid grid-cols-4 gap-1.5">
                           {[+100, +250, +500, +1000].map((b) => (

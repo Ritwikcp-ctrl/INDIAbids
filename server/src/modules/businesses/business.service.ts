@@ -342,9 +342,17 @@ export async function updateBusiness(
   businessId: string,
   input: UpdateBusinessInput
 ) {
-  let whereClause: Prisma.BusinessWhereInput = { id: businessId };
+  let whereClause: Prisma.BusinessWhereInput;
 
-  if (identifier.ownerId) {
+  if (identifier.ownerId && identifier.manageToken) {
+    whereClause = {
+      id: businessId,
+      OR: [
+        { ownerId: identifier.ownerId },
+        { manageTokenHash: hashManageToken(identifier.manageToken) },
+      ],
+    };
+  } else if (identifier.ownerId) {
     whereClause = { id: businessId, ownerId: identifier.ownerId };
   } else if (identifier.manageToken) {
     whereClause = {

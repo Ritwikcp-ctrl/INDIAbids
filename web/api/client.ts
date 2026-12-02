@@ -1,6 +1,10 @@
 import type { ApiEnvelope, AuthResponse } from "@/types/api";
 
-const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api/v1";
+export const API_BASE = (
+  process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:4000/api/v1"
+).replace(/\/+$/, "");
+
+const BASE = API_BASE;
 
 // Access token lives here — NOT localStorage
 let accessToken: string | null = null;
@@ -62,7 +66,12 @@ export async function apiFetch<T>(
     headers,
   });
 
-  if (res.status === 401 && retryOn401) {
+  const isAuthBypassRoute =
+    path === "/auth/refresh" ||
+    path === "/auth/login" ||
+    path === "/auth/register";
+
+  if (res.status === 401 && retryOn401 && !isAuthBypassRoute) {
     const newToken = await refreshAccessToken();
     if (newToken) return apiFetch<T>(path, init, false);
   }

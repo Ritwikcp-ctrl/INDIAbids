@@ -354,7 +354,7 @@ export async function refresh(rawRefreshToken: string) {
 
     throw new AppError(
       401,
-      "REFRESH_TOKEN_REUSE_DEDTECTED",
+      "REFRESH_TOKEN_REUSE_DETECTED",
       "Session is no longer valid."
     );
   }
