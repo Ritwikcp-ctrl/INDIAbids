@@ -73,7 +73,7 @@ function createResilientPgSocket() {
 const adapter = new PrismaPg({
     connectionString: env.DATABASE_URL,
     stream: createResilientPgSocket,
-    max: process.env.VERCEL ? 3 : 10,
+    max: 10,
     idleTimeoutMillis: 20_000,
     connectionTimeoutMillis: 15_000,
     keepAlive: true,
