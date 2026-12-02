@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@300;400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@300;400;500;600;700;800&family=Pixelify+Sans:wght@500;600;700&family=Silkscreen:wght@400;700&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -6,88 +6,100 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* ADVERTISING AGENCY PALETTE — Carbon · Bone · Signal Orange · Cobalt */
-  --carbon-ink: #111013;
-  --carbon-surface: #1A171C;
-  --carbon-muted: #8C8780;
+  /* CREAMY · CHARCOAL BLACK · BLUE (DARK) — Charcoal Black · Warm Cream · Royal Blue */
+  --surface-canvas: #16161A;
+  --surface-card: #1E1E24;
+  --surface-muted: #B0A89B;
 
-  --bone: #EDE7DC;
-  --bone-soft: #F6F1E8;
-  --bone-deep: #DDD5C6;
+  --ink-primary: #F5EFE2;
+  --ink-secondary: #D9D0C0;
 
-  --signal-orange: #FF4D1F;
-  --signal-orange-hover: #E84317;
-  --signal-orange-subtle: #2A1510;
+  --brand-primary: #2F6FED;
+  --brand-primary-hover: #2563EB;
+  --brand-primary-subtle: rgba(47, 111, 237, 0.16);
 
-  --electric-cobalt: #2F6BFF;
-  --electric-cobalt-hover: #1F57E6;
-  --electric-cobalt-subtle: #101B33;
+  --live-indicator: #60A5FA;
+  --hero-glow-1: rgba(47, 111, 237, 0.22);
+  --hero-glow-2: rgba(245, 239, 226, 0.06);
 
-  /* Default = dark advertising theme */
-  --background: var(--carbon-ink);
-  --foreground: var(--bone);
+  /* Semantic tokens */
+  --background: var(--surface-canvas);
+  --foreground: var(--ink-primary);
 
-  --card: var(--carbon-surface);
-  --card-foreground: var(--bone);
+  --card: var(--surface-card);
+  --card-foreground: var(--ink-primary);
 
-  --popover: #1F1B22;
-  --popover-foreground: var(--bone);
+  --popover: #222229;
+  --popover-foreground: var(--ink-primary);
 
-  --primary: var(--signal-orange);
-  --primary-foreground: var(--carbon-ink);
+  --primary: var(--brand-primary);
+  --primary-hover: var(--brand-primary-hover);
+  --primary-foreground: #FAF5EA;
 
-  --secondary: #241F26;
-  --secondary-foreground: var(--bone);
+  --secondary: #25252C;
+  --secondary-foreground: var(--ink-primary);
 
-  --muted: #1C181F;
-  --muted-foreground: var(--carbon-muted);
+  --muted: #1B1B21;
+  --muted-foreground: var(--surface-muted);
 
-  --accent: var(--electric-cobalt-subtle);
-  --accent-foreground: var(--electric-cobalt);
+  --accent: var(--brand-primary-subtle);
+  --accent-foreground: #60A5FA;
 
-  --destructive: #E05244;
-  --destructive-foreground: #FFFFFF;
+  --destructive: #E5484D;
+  --destructive-foreground: #FAF5EA;
 
-  --border: #2E2831;
-  --input: #241F26;
-  --ring: var(--signal-orange);
+  --border: #303039;
+  --input: #222229;
+  --ring: var(--brand-primary);
 
   --radius: 0.75rem;
 }
 
-/* Light mode: bone canvas, carbon text, same accents */
+/* CREAMY · BLACK · BLUE (LIGHT) — Warm Creamy Canvas · Rich Black Ink · Royal Blue */
 .light {
-  --carbon-ink: #1B171C;
-  --carbon-surface: #FFFFFF;
-  --carbon-muted: #6B655F;
+  --surface-canvas: #FAF5EA;
+  --surface-card: #FFFDF8;
+  --surface-muted: #5C574F;
 
-  --bone: #1B171C;
-  --bone-soft: #FAF6F0;
+  --ink-primary: #0B0B0E;
+  --ink-secondary: #2B2A2F;
 
-  --background: var(--bone-soft);
-  --foreground: var(--carbon-ink);
+  --brand-primary: #2563EB;
+  --brand-primary-hover: #1D4ED8;
+  --brand-primary-subtle: rgba(37, 99, 235, 0.10);
 
-  --card: #FFFFFF;
-  --card-foreground: var(--carbon-ink);
+  --live-indicator: #2563EB;
+  --hero-glow-1: rgba(37, 99, 235, 0.12);
+  --hero-glow-2: rgba(11, 11, 14, 0.045);
 
-  --popover: #FFFFFF;
-  --popover-foreground: var(--carbon-ink);
+  --background: var(--surface-canvas);
+  --foreground: var(--ink-primary);
 
-  --primary: var(--signal-orange);
-  --primary-foreground: #FFFFFF;
+  --card: var(--surface-card);
+  --card-foreground: var(--ink-primary);
 
-  --secondary: #EAE3D8;
-  --secondary-foreground: var(--carbon-ink);
+  --popover: #FFFDF8;
+  --popover-foreground: var(--ink-primary);
 
-  --muted: #F0EBE3;
-  --muted-foreground: var(--carbon-muted);
+  --primary: var(--brand-primary);
+  --primary-hover: var(--brand-primary-hover);
+  --primary-foreground: #FAF5EA;
 
-  --accent: #E8EEFF;
-  --accent-foreground: var(--electric-cobalt);
+  --secondary: #EFE7D6;
+  --secondary-foreground: var(--ink-primary);
 
-  --border: #DDD6CB;
-  --input: #DDD6CB;
-  --ring: var(--signal-orange);
+  --muted: #ECE3D0;
+  --muted-foreground: var(--surface-muted);
+
+  --accent: var(--brand-primary-subtle);
+  --accent-foreground: var(--brand-primary);
+
+  --destructive: #C83232;
+  --destructive-foreground: #FAF5EA;
+
+  --border: #E2D8C5;
+  --input: #F2EBDD;
+  --ring: var(--brand-primary);
 }
 
 @theme inline {
@@ -98,6 +110,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -110,19 +123,22 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-live: var(--live-indicator);
 
-  --color-carbon-ink: var(--carbon-ink);
-  --color-bone: var(--bone);
-  --color-signal-orange: var(--signal-orange);
-  --color-electric-cobalt: var(--electric-cobalt);
-
-  --font-sans: "Druk", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-gothic: "Druk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-sans: "Geist", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-gothic: "Geist", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-pixel: "Pixelify Sans", "Silkscreen", ui-monospace, monospace;
 }
 
 @layer base {
-  * { @apply border-border outline-ring/50; font-family: var(--font-gothic); }
-  html { scroll-behavior: smooth; font-family: var(--font-gothic); }
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-gothic);
+  }
   body {
     @apply antialiased bg-background text-foreground;
     font-family: var(--font-gothic);
@@ -135,28 +151,69 @@
   border: 1px solid var(--border);
 }
 
+.halftone-stage {
+  background-color: #16161a;
+  background-image: radial-gradient(rgba(245, 239, 226, 0.08) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.newsprint-sheet {
+  background-color: #f3ecdc;
+  background-image:
+    linear-gradient(to bottom, rgba(22, 22, 26, 0.03) 1px, transparent 1px),
+    radial-gradient(rgba(22, 22, 26, 0.04) 0.75px, transparent 0.75px);
+  background-size: 100% 24px, 10px 10px;
+  color: #16161a;
+}
+
+.torn-clip-top {
+  clip-path: polygon(
+    0% 1.5%, 4% 0%, 9% 1.8%, 15% 0.3%, 21% 1.5%, 27% 0%, 34% 1.6%, 41% 0.2%,
+    48% 1.7%, 55% 0.4%, 62% 1.5%, 69% 0%, 76% 1.6%, 83% 0.3%, 90% 1.5%, 96% 0%, 100% 1.4%,
+    100% 100%, 0% 100%
+  );
+}
+
+.torn-clip-both {
+  clip-path: polygon(
+    0% 1.5%, 5% 0%, 11% 1.6%, 18% 0.2%, 25% 1.5%, 33% 0%, 41% 1.7%, 49% 0.3%,
+    57% 1.5%, 65% 0.1%, 73% 1.6%, 81% 0.2%, 89% 1.5%, 95% 0%, 100% 1.4%,
+    100% 98.5%, 94% 100%, 87% 98.4%, 79% 99.8%, 71% 98.5%, 63% 100%, 55% 98.3%,
+    47% 99.7%, 39% 98.4%, 31% 100%, 23% 98.5%, 15% 99.8%, 7% 98.4%, 0% 100%
+  );
+}
+
+.font-editorial {
+  font-family: Georgia, "Times New Roman", Times, serif;
+}
+
 .flip-char {
   display: inline-block;
   transform-origin: center center;
-  animation: flip-char-wave var(--flip-duration, 2.2s) cubic-bezier(0.22, 1, 0.36, 1)
-    var(--flip-delay, 0s) var(--flip-iteration, infinite);
+  animation: flip-char-wave var(--flip-duration, 1.2s) cubic-bezier(0.22, 1, 0.36, 1)
+    var(--flip-delay, 0s) var(--flip-iteration, 1) both;
 }
 
 @keyframes flip-char-wave {
   0% {
-    transform: rotateX(0deg);
+    transform: rotateX(-80deg);
+    opacity: 0;
   }
-  28% {
-    transform: rotateX(360deg);
+  55% {
+    transform: rotateX(8deg);
+    opacity: 1;
   }
   100% {
-    transform: rotateX(360deg);
+    transform: rotateX(0deg);
+    opacity: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .flip-char {
     animation: none;
+    opacity: 1;
+    transform: none;
   }
   .animate-marquee-left,
   .animate-marquee-right {

@@ -65,7 +65,7 @@ export function ThemeToggle({
         <>
           <Sun
             className={`h-3.5 w-3.5 ${
-              monochrome ? "text-white" : "text-amber-400"
+              monochrome ? "text-white" : "text-primary"
             }`}
           />
           {!compact && <span className="font-medium hidden sm:inline">Light</span>}
@@ -74,7 +74,7 @@ export function ThemeToggle({
         <>
           <Moon
             className={`h-3.5 w-3.5 ${
-              monochrome ? "text-black" : "text-[#FF4D1F]"
+              monochrome ? "text-black" : "text-primary"
             }`}
           />
           {!compact && <span className="font-medium hidden sm:inline">Dark</span>}
