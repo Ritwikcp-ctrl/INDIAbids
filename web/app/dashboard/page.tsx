@@ -205,7 +205,7 @@ export default function DashboardPage() {
                             </div>
 
                             <div className="flex items-center gap-3">
-                              <span className={`text-xs font-bold ${isRankOne ? "text-amber-400" : "text-foreground"}`}>
+                              <span className={`text-xs font-bold ${isRankOne ? "text-primary" : "text-foreground"}`}>
                                 {m.rank ? `Rank #${m.rank}` : "Unranked"}
                               </span>
                               <Button asChild size="sm" variant="outline" className="h-7 text-[11px] font-medium">

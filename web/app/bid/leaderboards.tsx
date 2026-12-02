@@ -1,7 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { motion } from "framer-motion";
 import { ArrowUpRight, Search, Trophy, Globe, MapPin, ExternalLink, ShieldCheck, Crown } from "lucide-react";
+import { Reveal } from "@/components/ui/reveal";
+import { BidChart } from "./bid-chart";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -82,31 +85,45 @@ export function LeaderboardView({
       <div className="card-surface rounded-xl p-4 sm:p-5 shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           {/* Scope Toggle (National vs State) */}
-          <div className="inline-flex rounded-lg bg-background p-1 border border-border/80">
+          <div className="inline-flex rounded-full bg-background p-1 border border-border/80">
             <button
               type="button"
               onClick={() => onScopeChange("NATIONAL")}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-semibold transition-all ${
+              className={`font-pixel tracking-[0.02em] relative flex cursor-pointer items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${
                 scope === "NATIONAL"
-                  ? "bg-primary text-primary-foreground shadow-sm"
+                  ? "text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              <Globe className="h-3.5 w-3.5" />
-              National Board
+              {scope === "NATIONAL" && (
+                <motion.span
+                  layoutId="bid-scope-pill"
+                  transition={{ type: "spring", stiffness: 320, damping: 28 }}
+                  className="absolute inset-0 z-0 rounded-full bg-primary shadow-sm"
+                />
+              )}
+              <Globe className="relative z-10 h-3.5 w-3.5" />
+              <span className="relative z-10">National Board</span>
             </button>
 
             <button
               type="button"
               onClick={() => onScopeChange("STATE")}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-semibold transition-all ${
+              className={`font-pixel tracking-[0.02em] relative flex cursor-pointer items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${
                 scope === "STATE"
-                  ? "bg-primary text-primary-foreground shadow-sm"
+                  ? "text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              <MapPin className="h-3.5 w-3.5" />
-              State Board
+              {scope === "STATE" && (
+                <motion.span
+                  layoutId="bid-scope-pill"
+                  transition={{ type: "spring", stiffness: 320, damping: 28 }}
+                  className="absolute inset-0 z-0 rounded-full bg-primary shadow-sm"
+                />
+              )}
+              <MapPin className="relative z-10 h-3.5 w-3.5" />
+              <span className="relative z-10">State Board</span>
             </button>
           </div>
 
@@ -203,7 +220,7 @@ export function LeaderboardView({
         {currentLeader ? (
           <div className="mt-4 rounded-lg bg-card/60 p-3 border border-border/60 flex items-center justify-between text-xs">
             <div className="flex items-center gap-2">
-              <Crown className="h-4 w-4 text-amber-400 shrink-0" />
+              <Crown className="h-4 w-4 text-primary shrink-0" />
               <span className="text-muted-foreground">Current #1 Leader:</span>
               <strong className="text-foreground">{currentLeader.business?.name}</strong>
             </div>
@@ -213,7 +230,7 @@ export function LeaderboardView({
           </div>
         ) : (
           <div className="mt-4 rounded-lg bg-card/40 p-3 border border-border/40 text-xs text-muted-foreground flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-emerald-400 shrink-0" />
+            <ShieldCheck className="h-4 w-4 text-live shrink-0" />
             <span>Rank #1 is currently open. Any qualifying bid will immediately claim first place.</span>
           </div>
         )}
@@ -279,31 +296,38 @@ export function LeaderboardView({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filtered.map((item) => {
+              {filtered.map((item, idx) => {
                 const isRankOne = item.rank === 1;
                 const isRankTwo = item.rank === 2;
                 const isRankThree = item.rank === 3;
                 const spendInr = item.totalSpend ? Number(item.totalSpend.paise) / 100 : 0;
 
                 return (
-                  <TableRow
-                    key={item.business?.id}
-                    className={`border-border/40 transition-colors ${
-                      isRankOne ? "bg-amber-500/5 hover:bg-amber-500/10" : "hover:bg-muted/30"
+                  <motion.tr
+                    key={item.business?.id ?? `${item.rank}-${idx}`}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.28,
+                      delay: Math.min(idx * 0.03, 0.25),
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className={`border-b border-border/40 transition-colors ${
+                      isRankOne ? "bg-primary/5 hover:bg-primary/10" : "hover:bg-muted/30"
                     }`}
                   >
                     {/* Rank Badge */}
                     <TableCell>
                       {isRankOne ? (
-                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/20 text-amber-400 font-extrabold text-xs border border-amber-500/40">
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-primary-foreground font-extrabold text-xs">
                           #1
                         </span>
                       ) : isRankTwo ? (
-                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-slate-300/15 text-slate-200 font-bold text-xs border border-slate-300/30">
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-secondary text-foreground font-bold text-xs border border-border">
                           #2
                         </span>
                       ) : isRankThree ? (
-                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-amber-700/15 text-amber-300 font-bold text-xs border border-amber-700/30">
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-muted text-muted-foreground font-bold text-xs border border-border">
                           #3
                         </span>
                       ) : (
@@ -331,7 +355,7 @@ export function LeaderboardView({
                           </a>
                         )}
                         {isRankOne && (
-                          <Badge variant="outline" className="text-[10px] text-amber-400 border-amber-500/40">
+                          <Badge variant="outline" className="text-[10px] text-primary border-primary/40">
                             Leader
                           </Badge>
                         )}
@@ -353,7 +377,7 @@ export function LeaderboardView({
                       <Button
                         size="sm"
                         variant="outline"
-                        className="h-7 text-xs px-2.5 font-medium"
+                        className="h-7 rounded-full text-xs px-2.5 font-medium active:scale-[0.98]"
                         onClick={() => {
                           document.dispatchEvent(
                             new CustomEvent("indiabids:prefill-bid", {
@@ -372,13 +396,20 @@ export function LeaderboardView({
                         Outbid <ArrowUpRight className="ml-1 h-3 w-3" />
                       </Button>
                     </TableCell>
-                  </TableRow>
+                  </motion.tr>
                 );
               })}
             </TableBody>
           </Table>
         )}
       </div>
+
+      {/* ─────────────────────────────────────────────────────────────
+          4. SPEND SPECTRUM TELEMETRY
+          ───────────────────────────────────────────────────────────── */}
+      <Reveal>
+        <BidChart entries={entries} minBidPaise={board?.minBidPaise} />
+      </Reveal>
     </div>
   );
 }

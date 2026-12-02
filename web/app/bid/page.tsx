@@ -17,12 +17,16 @@ function BidInner({
   initialCategory,
   initialBusinessId,
   initialWebsite,
+  initialName,
+  initialAmount,
 }: {
   initialScope: Scope;
   initialState: string;
   initialCategory: string;
   initialBusinessId?: string;
   initialWebsite?: string;
+  initialName?: string;
+  initialAmount?: number;
 }) {
   const { user } = useAuth();
   const [scope, setScope] = useState<Scope>(initialScope);
@@ -73,6 +77,8 @@ function BidInner({
               onCategoryChange={setCategorySlug}
               initialBusinessId={initialBusinessId}
               initialWebsite={initialWebsite}
+              initialName={initialName}
+              initialAmount={initialAmount}
             />
           </aside>
         </div>
@@ -92,6 +98,12 @@ function BidContent() {
     searchParams.get("categorySlug") || REAL_CATEGORIES[0].slug;
   const initialBusinessId = searchParams.get("businessId") || undefined;
   const initialWebsite = searchParams.get("url") || undefined;
+  const initialName = searchParams.get("name") || undefined;
+  const rawSuggestedAmount = Number(searchParams.get("suggestedAmount"));
+  const initialAmount =
+    Number.isFinite(rawSuggestedAmount) && rawSuggestedAmount > 0
+      ? Math.round(rawSuggestedAmount)
+      : undefined;
 
   return (
     <BidInner
@@ -101,6 +113,8 @@ function BidContent() {
       initialCategory={initialCategory}
       initialBusinessId={initialBusinessId}
       initialWebsite={initialWebsite}
+      initialName={initialName}
+      initialAmount={initialAmount}
     />
   );
 }

@@ -38,12 +38,12 @@ export default function RegisterPage() {
       <main className="flex-1 grid place-items-center p-4">
         <div className="w-full max-w-sm rounded-2xl card-surface p-6 sm:p-8 shadow-xl border border-border/80">
           <div className="pb-5 border-b border-border/50 text-center">
-            <Link href="/" className="inline-flex items-center gap-2 mb-3">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FF4D1F] text-white dark:text-[#111013] font-bold text-xs">
+            <Link href="/" className="font-pixel inline-flex items-center gap-2 mb-3">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold text-xs">
                 IB
               </span>
-              <span className="font-bold text-base text-foreground">
-                INDIA<span className="text-[#FF4D1F] font-black">bids</span>
+              <span className="font-bold text-lg text-foreground/70">
+                INDIA<span className="text-foreground">bids</span>
               </span>
             </Link>
             <h1 className="text-xl font-bold tracking-tight text-foreground">
@@ -108,7 +108,7 @@ export default function RegisterPage() {
               </div>
               <Button
                 type="submit"
-                className="w-full text-xs font-semibold h-9 shadow-sm mt-2 bg-[#FF4D1F] text-white dark:text-[#111013] hover:bg-[#E84317] active:scale-[0.98]"
+                className="w-full text-xs font-semibold h-9 shadow-sm mt-2 bg-primary text-primary-foreground hover:bg-primary-hover active:scale-[0.98]"
                 disabled={busy}
               >
                 {busy ? "Creating account…" : "Create Account"}
@@ -117,7 +117,7 @@ export default function RegisterPage() {
 
             <p className="mt-5 text-xs text-muted-foreground text-center">
               Already have an account?{" "}
-              <Link href="/login" className="text-[#FF4D1F] underline font-medium">
+              <Link href="/login" className="text-primary underline font-medium">
                 Sign In
               </Link>
             </p>

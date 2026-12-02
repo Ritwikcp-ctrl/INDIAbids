@@ -16,7 +16,7 @@ export default function ImprintPage() {
           <div className="mx-auto max-w-3xl space-y-3">
             <Badge
               variant="outline"
-              className="text-[11px] font-semibold uppercase tracking-wider border-[#FF4D1F]/30 text-[#FF4D1F]"
+              className="text-[11px] font-semibold uppercase tracking-wider border-primary/30 text-primary"
             >
               Operator Information
             </Badge>
@@ -32,7 +32,7 @@ export default function ImprintPage() {
         <section className="mx-auto max-w-3xl px-4 py-12 sm:px-6 space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="card-surface rounded-2xl p-6 space-y-2">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#FF4D1F]">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
                 <Building2 className="h-4 w-4" /> Platform
               </div>
               <p className="text-base font-bold text-foreground">INDIAbids</p>
@@ -42,11 +42,11 @@ export default function ImprintPage() {
             </div>
 
             <div className="card-surface rounded-2xl p-6 space-y-2">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#FF4D1F]">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
                 <Mail className="h-4 w-4" /> Contact &amp; Takedowns
               </div>
               <p className="text-base font-bold text-foreground">
-                <a href="mailto:hello@indiabids.in" className="hover:text-[#FF4D1F] transition-colors">
+                <a href="mailto:hello@indiabids.in" className="hover:text-primary transition-colors">
                   hello@indiabids.in
                 </a>
               </p>
@@ -56,7 +56,7 @@ export default function ImprintPage() {
             </div>
 
             <div className="card-surface rounded-2xl p-6 space-y-2">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#FF4D1F]">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
                 <Globe className="h-4 w-4" /> Jurisdiction
               </div>
               <p className="text-base font-bold text-foreground">Republic of India</p>
@@ -66,7 +66,7 @@ export default function ImprintPage() {
             </div>
 
             <div className="card-surface rounded-2xl p-6 space-y-2">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#FF4D1F]">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
                 <ShieldCheck className="h-4 w-4" /> Payment Partner
               </div>
               <p className="text-base font-bold text-foreground">Razorpay</p>
@@ -79,16 +79,16 @@ export default function ImprintPage() {
           <div className="card-surface rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4 text-xs text-muted-foreground">
             <span>Review platform policies:</span>
             <div className="flex flex-wrap items-center gap-4 font-semibold">
-              <Link href="/rules" className="text-foreground hover:text-[#FF4D1F]">
+              <Link href="/rules" className="text-foreground hover:text-primary">
                 Rules
               </Link>
-              <Link href="/terms" className="text-foreground hover:text-[#FF4D1F]">
+              <Link href="/terms" className="text-foreground hover:text-primary">
                 Terms
               </Link>
-              <Link href="/privacy" className="text-foreground hover:text-[#FF4D1F]">
+              <Link href="/privacy" className="text-foreground hover:text-primary">
                 Privacy
               </Link>
-              <Link href="/faq" className="text-foreground hover:text-[#FF4D1F]">
+              <Link href="/faq" className="text-foreground hover:text-primary">
                 FAQ
               </Link>
             </div>

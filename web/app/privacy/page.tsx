@@ -38,7 +38,7 @@ export default function PrivacyPage() {
           <div className="mx-auto max-w-3xl space-y-3">
             <Badge
               variant="outline"
-              className="text-[11px] font-semibold uppercase tracking-wider border-[#FF4D1F]/30 text-[#FF4D1F]"
+              className="text-[11px] font-semibold uppercase tracking-wider border-primary/30 text-primary"
             >
               Legal &amp; Privacy
             </Badge>
@@ -63,11 +63,11 @@ export default function PrivacyPage() {
 
           <p className="text-xs text-muted-foreground pt-2">
             Related:{" "}
-            <Link href="/terms" className="text-[#FF4D1F] underline">
+            <Link href="/terms" className="text-primary underline">
               Terms of Service
             </Link>{" "}
             ·{" "}
-            <Link href="/imprint" className="text-[#FF4D1F] underline">
+            <Link href="/imprint" className="text-primary underline">
               Imprint
             </Link>
           </p>

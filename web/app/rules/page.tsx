@@ -1,11 +1,17 @@
 "use client";
 
+import { useRef } from "react";
 import Link from "next/link";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 import { ArrowRight, CheckCircle2, Scale, ShieldAlert } from "lucide-react";
 import { Navbar } from "@/components/ui/navbar";
 import { Footer } from "@/components/ui/footer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const RULES = [
   {
@@ -41,16 +47,46 @@ const RULES = [
 ];
 
 export default function RulesPage() {
+  const mainRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add({ reduceMotion: "(prefers-reduced-motion: reduce)" }, (context) => {
+        if (context.conditions?.reduceMotion) return;
+
+        gsap.set(".rule-batch-card", { autoAlpha: 0, y: 26, scale: 0.97 });
+        ScrollTrigger.batch(".rule-batch-card", {
+          start: "top 86%",
+          once: true,
+          onEnter: (batch) =>
+            gsap.to(batch, {
+              autoAlpha: 1,
+              y: 0,
+              scale: 1,
+              duration: 0.6,
+              stagger: 0.08,
+              ease: "power3.out",
+              overwrite: true,
+              clearProps: "transform",
+            }),
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: mainRef }
+  );
+
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
       <Navbar />
 
-      <main className="flex-1">
+      <main ref={mainRef} className="flex-1">
         <section className="border-b border-border/70 bg-card/30 px-4 py-14 sm:px-6 sm:py-16">
           <div className="mx-auto max-w-4xl space-y-4">
             <Badge
               variant="outline"
-              className="text-[11px] font-semibold uppercase tracking-wider border-[#FF4D1F]/30 text-[#FF4D1F]"
+              className="text-[11px] font-semibold uppercase tracking-wider border-primary/30 text-primary"
             >
               Official Protocol
             </Badge>
@@ -66,12 +102,15 @@ export default function RulesPage() {
         <section className="mx-auto max-w-4xl px-4 py-14 sm:px-6 space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {RULES.map((rule) => (
-              <div key={rule.number} className="card-surface rounded-2xl p-6 space-y-2.5">
+              <div
+                key={rule.number}
+                className="rule-batch-card card-surface h-full rounded-2xl p-6 space-y-2.5 transition-transform duration-200 hover:-translate-y-0.5 hover:border-primary/40"
+              >
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#FF4D1F]/10 text-xs font-bold text-[#FF4D1F]">
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-xs font-bold text-primary">
                     {rule.number}
                   </span>
-                  <CheckCircle2 className="h-4 w-4 text-emerald-500/80" />
+                  <CheckCircle2 className="h-4 w-4 text-live/85" />
                 </div>
                 <h2 className="text-base font-bold text-foreground">{rule.title}</h2>
                 <p className="text-xs text-muted-foreground leading-relaxed">{rule.body}</p>
@@ -81,7 +120,7 @@ export default function RulesPage() {
 
           <div className="rounded-2xl border border-border bg-card p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
-              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FF4D1F]/10 text-[#FF4D1F]">
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <Scale className="h-4 w-4" />
               </span>
               <div className="space-y-1">
@@ -90,7 +129,7 @@ export default function RulesPage() {
                 </p>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   Questions about a listing or takedown request? Reach out via{" "}
-                  <a href="mailto:hello@indiabids.in" className="text-[#FF4D1F] underline">
+                  <a href="mailto:hello@indiabids.in" className="text-primary underline">
                     hello@indiabids.in
                   </a>{" "}
                   or review our{" "}
@@ -105,7 +144,7 @@ export default function RulesPage() {
             <Button
               asChild
               size="sm"
-              className="shrink-0 rounded-full bg-[#FF4D1F] px-5 text-xs font-semibold text-white dark:text-[#111013] hover:bg-[#E84317]"
+              className="shrink-0 rounded-full bg-primary px-5 text-xs font-semibold text-primary-foreground hover:bg-primary-hover"
             >
               <Link href="/bid?scope=national">
                 Go to Boards <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
@@ -114,7 +153,7 @@ export default function RulesPage() {
           </div>
 
           <div className="flex items-center gap-2 text-xs text-muted-foreground pt-2">
-            <ShieldAlert className="h-4 w-4 text-[#FF4D1F]" />
+            <ShieldAlert className="h-4 w-4 text-primary" />
             <span>
               Payments are settled in INR via Razorpay and reflected only after webhook/signature verification.
             </span>

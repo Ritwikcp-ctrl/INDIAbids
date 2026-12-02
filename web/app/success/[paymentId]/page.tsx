@@ -47,7 +47,7 @@ export default function SuccessPage() {
       <div className="max-w-md w-full rounded-xl card-surface p-6 sm:p-8 shadow-xl border border-border/80">
         <div className="text-center pb-5 border-b border-border/50">
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-card border border-border">
-            {isConfirmed && <CheckCircle2 className="h-6 w-6 text-emerald-400" />}
+            {isConfirmed && <CheckCircle2 className="h-6 w-6 text-live" />}
             {isPending && <Clock className="h-6 w-6 text-primary animate-spin" />}
             {isFailed && <XCircle className="h-6 w-6 text-destructive" />}
           </div>
@@ -114,7 +114,7 @@ export default function SuccessPage() {
                     {manageToken}
                   </code>
                   <Button size="sm" variant="outline" onClick={copyManageLink} className="h-9 px-3">
-                    {copied ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
+                    {copied ? <Check className="h-4 w-4 text-live" /> : <Copy className="h-4 w-4" />}
                   </Button>
                 </div>
 

@@ -24,6 +24,8 @@ interface BidFormProps {
   onCategoryChange: (slug: string) => void;
   initialBusinessId?: string;
   initialWebsite?: string;
+  initialName?: string;
+  initialAmount?: number;
 }
 
 interface BidCreateResponse {
@@ -41,6 +43,8 @@ export function BidForm({
   categorySlug,
   initialBusinessId,
   initialWebsite,
+  initialName,
+  initialAmount,
 }: BidFormProps) {
   const router = useRouter();
   const { user } = useAuth();
@@ -59,7 +63,9 @@ export function BidForm({
   );
 
   // Form state
-  const [nameOverride, setNameOverride] = useState<string | null>(null);
+  const [nameOverride, setNameOverride] = useState<string | null>(
+    initialName ?? null
+  );
   const [websiteOverride, setWebsiteOverride] = useState<string | null>(
     initialWebsite ?? null
   );
@@ -89,7 +95,13 @@ export function BidForm({
 
   // Amount in INR
   const minBidInr = hasExistingSpendOnBoard ? 1 : scope === "NATIONAL" ? 500 : 100;
-  const [amount, setAmount] = useState(scope === "NATIONAL" ? 500 : 100);
+  const [amount, setAmount] = useState(
+    initialAmount && initialAmount >= minBidInr
+      ? initialAmount
+      : scope === "NATIONAL"
+      ? 500
+      : 100
+  );
   const effectiveAmount = Math.max(amount, minBidInr);
   const sliderMax = Math.max(minBidInr * 25, effectiveAmount * 2, 2500);
   const [busy, setBusy] = useState(false);
@@ -249,7 +261,7 @@ export function BidForm({
 
         <p className="text-xs text-muted-foreground mt-1">
           {user ? (
-            <span className="flex items-center gap-1 text-emerald-400">
+            <span className="flex items-center gap-1 text-live">
               <UserCheck className="h-3.5 w-3.5" /> Bidding as {user.email}
             </span>
           ) : (
@@ -386,7 +398,7 @@ export function BidForm({
                 <button
                   key={bump}
                   type="button"
-                  className="rounded border border-border/80 bg-background hover:bg-muted text-muted-foreground hover:text-foreground text-[11px] h-7 font-semibold transition-all cursor-pointer"
+                  className="font-pixel tracking-[0.02em] rounded-lg border border-border/80 bg-background hover:bg-muted text-muted-foreground hover:text-foreground text-[11px] h-7 font-semibold transition-all cursor-pointer active:scale-[0.97]"
                   onClick={() => setAmount((curr) => Math.max(curr, minBidInr) + bump)}
                 >
                   +{bump}
@@ -398,7 +410,7 @@ export function BidForm({
           {/* Submit Action */}
           <Button
             type="submit"
-            className="w-full mt-3 h-10 text-xs font-semibold shadow-sm"
+            className="w-full mt-3 h-10 rounded-full bg-primary text-xs font-semibold text-primary-foreground shadow-sm hover:bg-primary-hover active:scale-[0.98]"
             disabled={busy}
           >
             {busy ? (
@@ -412,7 +424,7 @@ export function BidForm({
           </Button>
 
           <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground pt-1">
-            <Lock className="h-3 w-3 text-emerald-400" />
+            <Lock className="h-3 w-3 text-live" />
             <span>Fulfilled instantly via Razorpay · Bids never expire</span>
           </div>
         </form>

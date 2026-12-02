@@ -247,7 +247,7 @@ export default function ManageListingPage() {
                           </span>
                         )}
                       </Badge>
-                      <span className={`text-xs font-bold ${isRankOne ? "text-amber-400" : "text-foreground"}`}>
+                      <span className={`text-xs font-bold ${isRankOne ? "text-primary" : "text-foreground"}`}>
                         {m.rank ? `Rank #${m.rank}` : "Unranked"}
                       </span>
                     </div>

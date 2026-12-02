@@ -1,8 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 import { HugeiconsIcon } from "@hugeicons/react";
+
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 import { Search, Globe, MapPin, ArrowRight } from "lucide-react";
 import { Navbar } from "@/components/ui/navbar";
 import { Footer } from "@/components/ui/footer";
@@ -25,10 +31,42 @@ import {
 } from "@/lib/category-meta";
 
 export default function CategoriesPage() {
+  const gridRef = useRef<HTMLElement>(null);
   const [query, setQuery] = useState("");
   const [activeGroup, setActiveGroup] = useState<string>("all");
   const [scope, setScope] = useState<"national" | "state">("national");
   const [selectedState, setSelectedState] = useState<string>("Delhi");
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add({ reduceMotion: "(prefers-reduced-motion: reduce)" }, (context) => {
+        if (context.conditions?.reduceMotion) return;
+
+        const cards = gsap.utils.toArray<HTMLElement>(".cat-grid-card", gridRef.current);
+        if (!cards.length) return;
+
+        gsap.set(cards, { autoAlpha: 0, y: 24, scale: 0.97 });
+        ScrollTrigger.batch(cards, {
+          start: "top 90%",
+          once: true,
+          onEnter: (batch) =>
+            gsap.to(batch, {
+              autoAlpha: 1,
+              y: 0,
+              scale: 1,
+              duration: 0.5,
+              stagger: 0.045,
+              ease: "power3.out",
+              overwrite: true,
+              clearProps: "transform",
+            }),
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: gridRef, dependencies: [activeGroup, query], revertOnUpdate: true }
+  );
 
   const slugToGroup = useMemo(() => {
     const map = new Map<string, string>();
@@ -71,7 +109,7 @@ export default function CategoriesPage() {
               <div className="space-y-3 max-w-2xl">
                 <Badge
                   variant="outline"
-                  className="text-[11px] font-semibold uppercase tracking-wider border-[#FF4D1F]/30 text-[#FF4D1F]"
+                  className="text-[11px] font-semibold uppercase tracking-wider border-primary/30 text-primary"
                 >
                   All 23 Industry Sectors
                 </Badge>
@@ -84,35 +122,49 @@ export default function CategoriesPage() {
               </div>
 
               {/* Scope Switcher */}
-              <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card p-2 shadow-sm">
+              <div className="flex flex-wrap items-center gap-1.5 rounded-full border border-border bg-card p-1.5 shadow-sm">
                 <button
                   type="button"
                   onClick={() => setScope("national")}
-                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
+                  className={`font-pixel tracking-[0.02em] relative inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors ${
                     scope === "national"
-                      ? "bg-[#FF4D1F] text-white dark:text-[#111013]"
+                      ? "text-primary-foreground"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  <Globe className="h-3.5 w-3.5" />
-                  National (₹500 Min)
+                  {scope === "national" && (
+                    <motion.span
+                      layoutId="categories-scope-pill"
+                      transition={{ type: "spring", stiffness: 320, damping: 28 }}
+                      className="absolute inset-0 z-0 rounded-full bg-primary shadow-sm"
+                    />
+                  )}
+                  <Globe className="relative z-10 h-3.5 w-3.5" />
+                  <span className="relative z-10">National (₹500 Min)</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setScope("state")}
-                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
+                  className={`font-pixel tracking-[0.02em] relative inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors ${
                     scope === "state"
-                      ? "bg-[#FF4D1F] text-white dark:text-[#111013]"
+                      ? "text-primary-foreground"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  <MapPin className="h-3.5 w-3.5" />
-                  State Board (₹100 Min)
+                  {scope === "state" && (
+                    <motion.span
+                      layoutId="categories-scope-pill"
+                      transition={{ type: "spring", stiffness: 320, damping: 28 }}
+                      className="absolute inset-0 z-0 rounded-full bg-primary shadow-sm"
+                    />
+                  )}
+                  <MapPin className="relative z-10 h-3.5 w-3.5" />
+                  <span className="relative z-10">State Board (₹100 Min)</span>
                 </button>
 
                 {scope === "state" && (
                   <Select value={selectedState} onValueChange={setSelectedState}>
-                    <SelectTrigger className="h-8 w-[160px] rounded-xl text-xs bg-background">
+                    <SelectTrigger className="h-8 w-[160px] rounded-full text-xs bg-background">
                       <SelectValue placeholder="Select State" />
                     </SelectTrigger>
                     <SelectContent className="max-h-60">
@@ -143,26 +195,40 @@ export default function CategoriesPage() {
                 <button
                   type="button"
                   onClick={() => setActiveGroup("all")}
-                  className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+                  className={`font-pixel tracking-[0.02em] relative cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
                     activeGroup === "all"
-                      ? "bg-foreground text-background"
+                      ? "text-background font-semibold"
                       : "border border-border bg-card text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  All ({REAL_CATEGORIES.length})
+                  {activeGroup === "all" && (
+                    <motion.span
+                      layoutId="categories-group-pill"
+                      transition={{ type: "spring", stiffness: 320, damping: 28 }}
+                      className="absolute inset-0 z-0 rounded-full bg-foreground"
+                    />
+                  )}
+                  <span className="relative z-10">All ({REAL_CATEGORIES.length})</span>
                 </button>
                 {CATEGORY_GROUPS.map((g) => (
                   <button
                     key={g.id}
                     type="button"
                     onClick={() => setActiveGroup(g.id)}
-                    className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+                    className={`font-pixel tracking-[0.02em] relative cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
                       activeGroup === g.id
-                        ? "bg-foreground text-background"
+                        ? "text-background font-semibold"
                         : "border border-border bg-card text-muted-foreground hover:text-foreground"
                     }`}
                   >
-                    {g.label}
+                    {activeGroup === g.id && (
+                      <motion.span
+                        layoutId="categories-group-pill"
+                        transition={{ type: "spring", stiffness: 320, damping: 28 }}
+                        className="absolute inset-0 z-0 rounded-full bg-foreground"
+                      />
+                    )}
+                    <span className="relative z-10">{g.label}</span>
                   </button>
                 ))}
               </div>
@@ -171,7 +237,7 @@ export default function CategoriesPage() {
         </section>
 
         {/* Categories Grid */}
-        <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+        <section ref={gridRef} className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
           {filteredCategories.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-border p-12 text-center space-y-3">
               <p className="text-sm font-semibold text-foreground">
@@ -198,11 +264,11 @@ export default function CategoriesPage() {
                 return (
                   <div
                     key={cat.slug}
-                    className="card-surface rounded-2xl p-5 flex flex-col justify-between hover:border-[#FF4D1F]/45 transition-all group"
+                    className="cat-grid-card card-surface rounded-2xl p-5 flex flex-col justify-between hover:-translate-y-0.5 hover:border-primary/45 transition-all group"
                   >
                     <div>
                       <div className="flex items-center justify-between mb-3">
-                        <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#FF4D1F]/10 text-[#FF4D1F]">
+                        <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
                           <HugeiconsIcon
                             icon={icon}
                             size={18}
@@ -210,7 +276,7 @@ export default function CategoriesPage() {
                           />
                         </span>
                         <div className="flex items-center gap-2">
-                          <span className="text-[11px] font-semibold text-[#FF4D1F]">
+                          <span className="text-[11px] font-semibold text-primary">
                             Sector #{cat.index < 10 ? `0${cat.index}` : cat.index}
                           </span>
                           <Badge variant="secondary" className="text-[10px] font-normal">
@@ -219,7 +285,7 @@ export default function CategoriesPage() {
                         </div>
                       </div>
 
-                      <h2 className="text-base font-bold text-foreground group-hover:text-[#FF4D1F] transition-colors">
+                      <h2 className="text-base font-bold text-foreground group-hover:text-primary transition-colors">
                         {cat.name}
                       </h2>
                       <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
@@ -238,7 +304,7 @@ export default function CategoriesPage() {
                         asChild
                         size="sm"
                         variant="ghost"
-                        className="h-8 text-xs font-semibold group-hover:bg-[#FF4D1F] group-hover:text-white dark:group-hover:text-[#111013] transition-colors"
+                        className="h-8 rounded-full text-xs font-semibold group-hover:bg-primary group-hover:text-primary-foreground transition-colors"
                       >
                         <Link href={buildBoardHref(cat.slug)}>
                           View Board

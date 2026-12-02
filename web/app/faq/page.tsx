@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Navbar } from "@/components/ui/navbar";
 import { Footer } from "@/components/ui/footer";
+import { Reveal } from "@/components/ui/reveal";
 import FaqAccordion from "@/components/ui/faq-accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -56,7 +57,7 @@ export default function FaqPage() {
           <div className="mx-auto max-w-4xl text-center space-y-4">
             <Badge
               variant="outline"
-              className="text-[11px] font-semibold uppercase tracking-wider border-[#FF4D1F]/30 text-[#FF4D1F]"
+              className="text-[11px] font-semibold uppercase tracking-wider border-primary/30 text-primary"
             >
               Frequently Asked Questions
             </Badge>
@@ -70,14 +71,16 @@ export default function FaqPage() {
         </section>
 
         <section className="mx-auto max-w-3xl px-4 py-14 sm:px-6 space-y-10">
-          <FaqAccordion title="" className="py-0" items={FAQ_ITEMS} />
+          <Reveal>
+            <FaqAccordion title="" className="py-0" items={FAQ_ITEMS} />
+          </Reveal>
 
           <div className="rounded-2xl border border-border bg-card p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="text-center sm:text-left">
               <p className="text-sm font-bold text-foreground">Still have questions?</p>
               <p className="text-xs text-muted-foreground mt-0.5">
                 Read the full{" "}
-                <Link href="/rules" className="text-[#FF4D1F] underline">
+                <Link href="/rules" className="text-primary underline">
                   Bidding Rules
                 </Link>{" "}
                 or inspect live leaderboards right now.
@@ -86,7 +89,7 @@ export default function FaqPage() {
             <Button
               asChild
               size="sm"
-              className="rounded-full bg-[#FF4D1F] px-5 text-xs font-semibold text-white dark:text-[#111013] hover:bg-[#E84317]"
+              className="rounded-full bg-primary px-5 text-xs font-semibold text-primary-foreground hover:bg-primary-hover"
             >
               <Link href="/bid?scope=national">
                 Explore Boards <ArrowRight className="ml-1.5 h-3.5 w-3.5" />

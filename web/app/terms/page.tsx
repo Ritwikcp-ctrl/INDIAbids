@@ -42,7 +42,7 @@ export default function TermsPage() {
           <div className="mx-auto max-w-3xl space-y-3">
             <Badge
               variant="outline"
-              className="text-[11px] font-semibold uppercase tracking-wider border-[#FF4D1F]/30 text-[#FF4D1F]"
+              className="text-[11px] font-semibold uppercase tracking-wider border-primary/30 text-primary"
             >
               Legal
             </Badge>
@@ -67,15 +67,15 @@ export default function TermsPage() {
 
           <p className="text-xs text-muted-foreground pt-2">
             See also:{" "}
-            <Link href="/privacy" className="text-[#FF4D1F] underline">
+            <Link href="/privacy" className="text-primary underline">
               Privacy Policy
             </Link>{" "}
             ·{" "}
-            <Link href="/rules" className="text-[#FF4D1F] underline">
+            <Link href="/rules" className="text-primary underline">
               Bidding Rules
             </Link>{" "}
             ·{" "}
-            <Link href="/imprint" className="text-[#FF4D1F] underline">
+            <Link href="/imprint" className="text-primary underline">
               Imprint
             </Link>
           </p>

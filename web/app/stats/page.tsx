@@ -1,20 +1,55 @@
 "use client";
 
+import { useRef } from "react";
 import Link from "next/link";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 import { ArrowRight, Globe, Layers, MapPin, ShieldCheck } from "lucide-react";
 import { Navbar } from "@/components/ui/navbar";
 import { Footer } from "@/components/ui/footer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 import { useBoards, useCategories } from "@/api/hooks";
 import { REAL_CATEGORIES } from "@/types/categories";
 import { ALL_INDIAN_STATES } from "@/types/states";
 import { CATEGORY_GROUPS } from "@/lib/category-meta";
 
 export default function StatsPage() {
+  const mainRef = useRef<HTMLElement>(null);
   const { data: catData } = useCategories();
   const { data: nationalBoardsData } = useBoards({ scope: "NATIONAL" });
   const { data: stateBoardsData } = useBoards({ scope: "STATE" });
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add({ reduceMotion: "(prefers-reduced-motion: reduce)" }, (context) => {
+        if (context.conditions?.reduceMotion) return;
+
+        gsap.set(".stat-batch-card", { autoAlpha: 0, y: 24, scale: 0.97 });
+        ScrollTrigger.batch(".stat-batch-card", {
+          start: "top 88%",
+          once: true,
+          onEnter: (batch) =>
+            gsap.to(batch, {
+              autoAlpha: 1,
+              y: 0,
+              scale: 1,
+              duration: 0.6,
+              stagger: 0.08,
+              ease: "power3.out",
+              overwrite: true,
+              clearProps: "transform",
+            }),
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: mainRef }
+  );
 
   const categoryCount = catData?.categories?.length ?? REAL_CATEGORIES.length;
   const nationalCount = nationalBoardsData?.boards?.length ?? REAL_CATEGORIES.length;
@@ -54,13 +89,13 @@ export default function StatsPage() {
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
       <Navbar />
 
-      <main className="flex-1">
+      <main ref={mainRef} className="flex-1">
         <section className="border-b border-border/70 bg-card/30 px-4 py-14 sm:px-6 sm:py-16">
           <div className="mx-auto max-w-5xl flex flex-col sm:flex-row sm:items-end justify-between gap-6">
             <div className="space-y-3 max-w-2xl">
               <Badge
                 variant="outline"
-                className="text-[11px] font-semibold uppercase tracking-wider border-[#FF4D1F]/30 text-[#FF4D1F]"
+                className="text-[11px] font-semibold uppercase tracking-wider border-primary/30 text-primary"
               >
                 Platform Metrics
               </Badge>
@@ -74,7 +109,7 @@ export default function StatsPage() {
 
             <Button
               asChild
-              className="rounded-full bg-[#FF4D1F] px-5 text-xs font-semibold text-white dark:text-[#111013] hover:bg-[#E84317]"
+              className="rounded-full bg-primary px-5 text-xs font-semibold text-primary-foreground hover:bg-primary-hover"
             >
               <Link href="/bid?scope=national">
                 Inspect Live Boards <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
@@ -89,8 +124,11 @@ export default function StatsPage() {
             {headlineStats.map((stat) => {
               const Icon = stat.icon;
               return (
-                <div key={stat.label} className="card-surface rounded-2xl p-5 space-y-3">
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#FF4D1F]/10 text-[#FF4D1F]">
+                <div
+                  key={stat.label}
+                  className="stat-batch-card card-surface h-full rounded-2xl p-5 space-y-3 transition-transform duration-200 hover:-translate-y-0.5 hover:border-primary/40"
+                >
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
                     <Icon className="h-4 w-4" />
                   </span>
                   <div>
@@ -122,7 +160,7 @@ export default function StatsPage() {
               </div>
               <Link
                 href="/categories"
-                className="text-xs font-semibold text-[#FF4D1F] hover:underline"
+                className="text-xs font-semibold text-primary hover:underline"
               >
                 Browse All Categories →
               </Link>
@@ -148,7 +186,7 @@ export default function StatsPage() {
                         <Link
                           key={slug}
                           href={`/bid?scope=national&categorySlug=${slug}`}
-                          className="rounded-full border border-border bg-card px-2.5 py-1 text-[11px] text-muted-foreground transition-colors hover:border-[#FF4D1F]/50 hover:text-[#FF4D1F]"
+                          className="rounded-full border border-border bg-card px-2.5 py-1 text-[11px] text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         >
                           {cat.name}
                         </Link>
