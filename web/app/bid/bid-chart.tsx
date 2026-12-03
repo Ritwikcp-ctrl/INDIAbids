@@ -14,7 +14,7 @@ interface BidChartProps {
   minBidPaise?: string;
 }
 
-export function BidChart({ entries = [], minBidPaise = "50000" }: BidChartProps) {
+export function BidChart({ entries = [], minBidPaise = "20000" }: BidChartProps) {
   const topList = useMemo(() => {
     return entries.slice(0, 5).map((e) => ({
       rank: e.rank,
