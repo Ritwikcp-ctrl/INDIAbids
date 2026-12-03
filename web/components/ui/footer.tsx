@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import SocialFlipButton from "@/components/ui/social-flip-button";
 import { Reveal } from "@/components/ui/reveal";
+import { BrandLogo } from "@/components/ui/brand-logo";
 
 const FOOTER_COLUMNS = [
   {
@@ -30,6 +32,8 @@ const PORTFOLIO_URL =
   "https://tejasportfoilo.vercel.app/";
 
 export function Footer() {
+  const pathname = usePathname();
+
   return (
     <footer className="mt-auto border-t border-border/70 bg-card/50 text-foreground">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
@@ -39,13 +43,22 @@ export function Footer() {
           {/* Brand + Social Flip Button */}
           <div className="lg:col-span-6 flex flex-col justify-between gap-8">
             <div className="space-y-3">
-              <Link href="/" className="font-pixel inline-flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-bold tracking-tight text-primary-foreground">
-                  IB
-                </span>
-                <span className="text-xl font-bold tracking-[0.01em] text-foreground/70">
-                  INDIA<span className="text-foreground">bids</span>
-                </span>
+              <Link
+                href="/"
+                onClick={(e) => {
+                  if (pathname === "/") {
+                    e.preventDefault();
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }
+                }}
+                className="font-pixel inline-flex items-center"
+              >
+                <BrandLogo
+                  variant="full"
+                  sizeClass="h-12 w-12"
+                  wordmarkClassName="text-xl"
+                  className="gap-3"
+                />
               </Link>
               <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
                 Rank is what you pay. Relevance is where you compete. A deterministic paid leaderboard across 23 industry sectors and 36 Indian states &amp; UTs.
@@ -57,6 +70,15 @@ export function Footer() {
                 Connect with INDIAbids
               </p>
               <SocialFlipButton />
+              <p className="pt-1 text-xs text-muted-foreground">
+                Email:{" "}
+                <a
+                  href="mailto:su30rai213@gmail.com"
+                  className="font-semibold text-foreground underline decoration-primary/40 underline-offset-4 transition-colors hover:text-primary hover:decoration-primary"
+                >
+                  su30rai213@gmail.com
+                </a>
+              </p>
             </div>
           </div>
 
@@ -99,18 +121,22 @@ export function Footer() {
             <span>Permanent Cumulative Spend · Zero Subscriptions</span>
           </div>
 
-          <a
-            href={PORTFOLIO_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors duration-200 hover:text-foreground"
-          >
-            <span>Made by</span>
-            <span className="font-semibold text-foreground transition-colors duration-200 group-hover:text-primary">
-              Tejas | Developer
-            </span>
-            <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary" />
-          </a>
+          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-2">
+            <a
+              href={PORTFOLIO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors duration-200 hover:text-foreground"
+            >
+              <span>Made by</span>
+              <span className="font-semibold text-foreground transition-colors duration-200 group-hover:text-primary">
+                Tejas | Developer
+              </span>
+              <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary" />
+            </a>
+            <span aria-hidden>·</span>
+            <span>All rights reserved.</span>
+          </div>
         </div>
       </div>
     </footer>
