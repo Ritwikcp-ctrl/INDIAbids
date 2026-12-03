@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { Navbar } from "@/components/ui/navbar";
 import { GoogleAuthButton } from "@/components/ui/google-auth-button";
+import { BrandLogo } from "@/components/ui/brand-logo";
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -38,13 +39,13 @@ export default function RegisterPage() {
       <main className="flex-1 grid place-items-center p-4">
         <div className="w-full max-w-sm rounded-2xl card-surface p-6 sm:p-8 shadow-xl border border-border/80">
           <div className="pb-5 border-b border-border/50 text-center">
-            <Link href="/" className="font-pixel inline-flex items-center gap-2 mb-3">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold text-xs">
-                IB
-              </span>
-              <span className="font-bold text-lg text-foreground/70">
-                INDIA<span className="text-foreground">bids</span>
-              </span>
+            <Link href="/" className="mb-3 inline-flex items-center">
+              <BrandLogo
+                variant="full"
+                sizeClass="h-11 w-11"
+                wordmarkClassName="text-lg"
+                className="gap-2.5"
+              />
             </Link>
             <h1 className="text-xl font-bold tracking-tight text-foreground">
               Create an Account
