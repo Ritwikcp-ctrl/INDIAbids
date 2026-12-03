@@ -46,8 +46,8 @@ export default function ImprintPage() {
                 <Mail className="h-4 w-4" /> Contact &amp; Takedowns
               </div>
               <p className="text-base font-bold text-foreground">
-                <a href="mailto:hello@indiabids.in" className="hover:text-primary transition-colors">
-                  hello@indiabids.in
+                <a href="mailto:su30rai213@gmail.com" className="hover:text-primary transition-colors">
+                  su30rai213@gmail.com
                 </a>
               </p>
               <p className="text-xs text-muted-foreground leading-relaxed">
