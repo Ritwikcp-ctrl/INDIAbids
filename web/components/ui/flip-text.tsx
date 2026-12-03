@@ -101,8 +101,8 @@ export function FlipText({
                                     data-char={char}
                                     style={
                                         {
-                                            "--flip-duration": `${duration}s`,
-                                            "--flip-delay": `${calculatedDelay}s`,
+                                            "--flip-duration": `${duration.toFixed(4)}s`,
+                                            "--flip-delay": `${calculatedDelay.toFixed(4)}s`,
                                             "--flip-iteration": loop ? "infinite" : "1",
                                             transformStyle: "preserve-3d",
                                         } as React.CSSProperties
