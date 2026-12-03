@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
+import { ScrollSmoother } from "gsap/ScrollSmoother";
 import { ArrowUp } from "lucide-react";
 
 export function ScrollToTop() {
@@ -16,7 +17,12 @@ export function ScrollToTop() {
   });
 
   const handleClick = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const smoother = ScrollSmoother.get();
+    if (smoother) {
+      smoother.scrollTo(0, true);
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   };
 
   return (
