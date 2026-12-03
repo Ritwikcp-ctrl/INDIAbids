@@ -18,7 +18,7 @@ const FAQ_ITEMS = [
   {
     question: "What is the difference between National and State boards?",
     answer:
-      "Each of the 23 categories has an All-India National Board (₹500 minimum bid) and independent State Boards (₹100 minimum bid) across 36 Indian states and union territories. Each board maintains its own spend ladder.",
+      "Each of the 23 categories has an All-India National Board (₹200 minimum bid) and independent State Boards (₹100 minimum bid) across 36 Indian states and union territories. Each board maintains its own spend ladder.",
   },
   {
     question: "Do bids expire or require monthly subscriptions?",
