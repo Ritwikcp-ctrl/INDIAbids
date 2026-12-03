@@ -94,12 +94,12 @@ export function BidForm({
   );
 
   // Amount in INR
-  const minBidInr = hasExistingSpendOnBoard ? 1 : scope === "NATIONAL" ? 500 : 100;
+  const minBidInr = hasExistingSpendOnBoard ? 1 : scope === "NATIONAL" ? 200 : 100;
   const [amount, setAmount] = useState(
     initialAmount && initialAmount >= minBidInr
       ? initialAmount
       : scope === "NATIONAL"
-      ? 500
+      ? 200
       : 100
   );
   const effectiveAmount = Math.max(amount, minBidInr);
