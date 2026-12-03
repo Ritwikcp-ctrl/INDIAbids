@@ -12,11 +12,11 @@ const SECTIONS = [
   },
   {
     title: "2. Bidding Mechanics & Finality",
-    body: "All verified bids are cumulative and non-recurring. Minimum entry bids are ₹500 for National Boards and ₹100 for State Boards. Once a payment is captured and verified via Razorpay, the corresponding spend is permanently credited to your business membership on that board.",
+    body: "All verified bids are cumulative and non-recurring. Minimum entry bids are ₹200 for National Boards and ₹100 for State Boards. Once a payment is captured and verified via Razorpay, the corresponding spend is permanently credited to your business membership on that board.",
   },
   {
     title: "3. Refunds & Cancellations",
-    body: "Because rank placement and leaderboard exposure take effect immediately upon payment verification, captured bids are generally non-refundable. Duplicate technical charges or verified payment errors may be reviewed by contacting hello@indiabids.in within 7 days.",
+    body: "Because rank placement and leaderboard exposure take effect immediately upon payment verification, captured bids are generally non-refundable. Duplicate technical charges or verified payment errors may be reviewed by contacting su30rai213@gmail.com within 7 days.",
   },
   {
     title: "4. Content & Listing Responsibility",
