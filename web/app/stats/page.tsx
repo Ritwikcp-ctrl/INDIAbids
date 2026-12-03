@@ -68,7 +68,7 @@ export default function StatsPage() {
     {
       label: "National Boards",
       value: String(nationalCount),
-      detail: "₹500 minimum bid · All-India reach",
+      detail: "₹200 minimum bid · All-India reach",
       icon: Globe,
     },
     {
