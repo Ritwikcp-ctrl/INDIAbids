@@ -24,7 +24,7 @@ const PRIVACY_ITEMS = [
   },
   {
     title: "5. Data Retention & Requests",
-    body: "We do not sell personal data to third parties. For access, correction, or deletion inquiries, contact hello@indiabids.in.",
+    body: "We do not sell personal data to third parties. For access, correction, or deletion inquiries, contact su30rai213@gmail.com.",
   },
 ];
 
