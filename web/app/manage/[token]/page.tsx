@@ -45,7 +45,7 @@ export default function ManageListingPage() {
 
   // Raise bid state
   const [raisingBoardId, setRaisingBoardId] = useState<string | null>(null);
-  const [raiseAmount, setRaiseAmount] = useState(500);
+  const [raiseAmount, setRaiseAmount] = useState(200);
   const [submittingBid, setSubmittingBid] = useState(false);
 
   async function handleClaim() {
@@ -269,7 +269,7 @@ export default function ManageListingPage() {
                         className="w-full text-xs font-medium"
                         onClick={() => {
                           setRaisingBoardId(m.board.id);
-                          setRaiseAmount(isNational ? 500 : 200);
+                          setRaiseAmount(isNational ? 200 : 100);
                         }}
                       >
                         Raise Bid on this Board <ArrowUpRight className="ml-1 h-3.5 w-3.5" />
