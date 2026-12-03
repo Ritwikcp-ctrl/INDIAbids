@@ -205,7 +205,7 @@ export default function Home() {
     const cat =
       REAL_CATEGORIES.find((c) => c.slug === calcCategory) || REAL_CATEGORIES[0];
     setCalcResult({
-      minBid: calcScope === "national" ? 500 : 100,
+      minBid: calcScope === "national" ? 200 : 100,
       categoryName: cat.name,
       targetBoard:
         calcScope === "national" ? "National Board" : `State Board (${calcState})`,
@@ -271,7 +271,7 @@ export default function Home() {
                 {
                   step: "01",
                   title: "Select Scope & Board",
-                  body: "Choose between the All-India National Board (₹500 min bid) or your state board (₹100 min bid). Each board maintains its own spend ladder.",
+                  body: "Choose between the All-India National Board (₹200 min bid) or your state board (₹100 min bid). Each board maintains its own spend ladder.",
                 },
                 {
                   step: "02",
@@ -329,7 +329,7 @@ export default function Home() {
                   <Globe className="h-4 w-4" /> NATIONAL LEADERBOARD
                 </span>
                 <span className="text-xs font-semibold text-foreground">
-                  ₹500 Min
+                  ₹200 Min
                 </span>
               </div>
               <h3 className="text-xl font-bold text-foreground">Pan-India Reach</h3>
