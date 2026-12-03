@@ -27,7 +27,7 @@ const RULES = [
   {
     number: "03",
     title: "Independent National & State Ledgers",
-    body: "Each of the 23 categories maintains an All-India National Board (₹500 minimum bid) and separate State/UT Boards (₹100 minimum bid). Spend on one board does not transfer to another.",
+    body: "Each of the 23 categories maintains an All-India National Board (₹200 minimum bid) and separate State/UT Boards (₹100 minimum bid). Spend on one board does not transfer to another.",
   },
   {
     number: "04",
@@ -129,8 +129,8 @@ export default function RulesPage() {
                 </p>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   Questions about a listing or takedown request? Reach out via{" "}
-                  <a href="mailto:hello@indiabids.in" className="text-primary underline">
-                    hello@indiabids.in
+                  <a href="mailto:su30rai213@gmail.com" className="text-primary underline">
+                    su30rai213@gmail.com
                   </a>{" "}
                   or review our{" "}
                   <Link href="/terms" className="text-foreground underline">
