@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { CreepyButton } from "@/components/ui/creepy-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { GoogleAuthButton } from "@/components/ui/google-auth-button";
+import { BrandLogo, BrandEmblem } from "@/components/ui/brand-logo";
 import {
   Dialog,
   DialogContent,
@@ -19,9 +20,10 @@ import { useAuth } from "@/auth/auth-provider";
 
 interface NavbarProps {
   user?: { name?: string | null; email?: string } | null;
+  fixed?: boolean;
 }
 
-export function Navbar({ user: userProp }: NavbarProps) {
+export function Navbar({ user: userProp, fixed = false }: NavbarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const auth = useAuth();
@@ -68,7 +70,8 @@ export function Navbar({ user: userProp }: NavbarProps) {
     <>
       <header
         className={[
-          "sticky z-50 mx-auto w-full max-w-5xl px-3 sm:px-6 transition-all duration-200 ease-out",
+          fixed ? "fixed inset-x-0 z-50" : "sticky z-50",
+          "mx-auto w-full max-w-5xl px-3 sm:px-6 transition-all duration-200 ease-out",
           scrolled ? "top-2" : "top-3",
         ].join(" ")}
       >
@@ -101,13 +104,21 @@ export function Navbar({ user: userProp }: NavbarProps) {
           </div>
 
           {/* ── BRAND ── */}
-          <Link href="/" className="font-pixel relative z-10 flex shrink-0 items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-[11px] font-bold tracking-tight text-primary-foreground">
-              IB
-            </span>
-            <span className="hidden text-[15px] font-bold tracking-[0.01em] text-foreground/70 sm:block">
-              INDIA<span className="text-foreground">bids</span>
-            </span>
+          <Link
+            href="/"
+            onClick={(e) => {
+              setMobileOpen(false);
+              if (pathname === "/") {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }
+            }}
+            className="font-pixel relative z-10 flex shrink-0 items-center"
+          >
+            <BrandLogo
+              sizeClass="h-8 w-8"
+              wordmarkClassName="hidden text-[15px] sm:inline"
+            />
           </Link>
 
           {/* ── CENTERED NAV CAPSULE ── */}
@@ -226,8 +237,8 @@ export function Navbar({ user: userProp }: NavbarProps) {
       <Dialog open={authDialogOpen} onOpenChange={setAuthDialogOpen}>
         <DialogContent className="max-w-sm rounded-3xl border-border/80 bg-card/95 p-6 backdrop-blur-2xl">
           <DialogHeader className="space-y-1.5 text-center sm:text-center">
-            <div className="font-pixel mx-auto mb-1 flex h-9 w-9 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-              IB
+            <div className="mx-auto mb-1 flex justify-center">
+              <BrandEmblem className="h-11 w-11" />
             </div>
             <DialogTitle className="text-lg font-bold tracking-tight">
               Sign in to INDIAbids
