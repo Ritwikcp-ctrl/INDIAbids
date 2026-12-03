@@ -419,7 +419,7 @@ export function Hero({
               { value: "23", label: "Industry Sectors", accent: false },
               { value: "36", label: "States & UTs Covered", accent: false },
               {
-                value: "₹500 / ₹100",
+                value: "₹200 / ₹100",
                 label: "National / State Min Bid",
                 accent: false,
               },
