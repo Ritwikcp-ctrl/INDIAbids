@@ -37,7 +37,7 @@ const defaultItems: SocialItem[] = [
   { letter: "N", icon: <FaLinkedin />, label: "LinkedIn", href: "https://linkedin.com" },
   { letter: "T", icon: <FaInstagram />, label: "Instagram", href: "https://instagram.com" },
   { letter: "A", icon: <FaFacebook />, label: "Facebook", href: "https://facebook.com" },
-  { letter: "C", icon: <FaEnvelope />, label: "Email", href: "mailto:hello@indiabids.in" },
+  { letter: "C", icon: <FaEnvelope />, label: "Email", href: "mailto:su30rai213@gmail.com" },
   { letter: "T", icon: <FaDiscord />, label: "Discord", href: "https://discord.com" },
 ];
 
