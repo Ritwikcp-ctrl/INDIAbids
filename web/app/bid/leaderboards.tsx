@@ -74,7 +74,7 @@ export function LeaderboardView({
     });
   }, [entries, query]);
 
-  const minBidInr = board ? Number(board.minBidPaise) / 100 : scope === "NATIONAL" ? 500 : 100;
+  const minBidInr = board ? Number(board.minBidPaise) / 100 : scope === "NATIONAL" ? 200 : 100;
   const currentLeader = entries.length > 0 ? entries[0] : null;
 
   return (
