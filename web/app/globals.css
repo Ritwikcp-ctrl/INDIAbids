@@ -4,6 +4,7 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant light (&:is(.light *));
 
 :root {
   /* CREAMY · CHARCOAL BLACK · BLUE (DARK) — Charcoal Black · Warm Cream · Royal Blue */
@@ -185,6 +186,16 @@
 
 .font-editorial {
   font-family: Georgia, "Times New Roman", Times, serif;
+}
+
+.categories-blueprint {
+  background-image:
+    linear-gradient(var(--border) 1.5px, transparent 1.5px),
+    linear-gradient(90deg, var(--border) 1.5px, transparent 1.5px),
+    linear-gradient(color-mix(in srgb, var(--border) 45%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--border) 45%, transparent) 1px, transparent 1px);
+  background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+  background-position: -1.5px -1.5px, -1.5px -1.5px, -1px -1px, -1px -1px;
 }
 
 .flip-char {
