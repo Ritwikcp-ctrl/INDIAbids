@@ -1,8 +1,24 @@
 import type { ApiEnvelope, AuthResponse } from "@/types/api";
 
-export const API_BASE = (
-  process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:4000/api/v1"
-).replace(/\/+$/, "");
+const configuredApiUrl = process.env.NEXT_PUBLIC_API_URL?.trim();
+
+function resolveApiBase(): string {
+  if (configuredApiUrl) {
+    return configuredApiUrl.replace(/\/+$/, "");
+  }
+  if (typeof window !== "undefined") {
+    const { hostname } = window.location;
+    if (hostname !== "localhost" && hostname !== "127.0.0.1") {
+      return "/api/v1";
+    }
+  }
+  if (process.env.NODE_ENV === "production") {
+    return "/api/v1";
+  }
+  return "http://localhost:4000/api/v1";
+}
+
+export const API_BASE = resolveApiBase();
 
 const BASE = API_BASE;
 
