@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { AppError } from "../../lib/app-error";
-import { env } from "../../config/env";
+import { env, getRequestOrigin } from "../../config/env";
 import { loginSchema, registerSchema } from "./auth.schema";
 import * as authService from "./auth.services";
 import { clearRefreshCookie, isSecureCookie, REFRESH_COOKIE_NAME, setRefreshCookie, } from "./auth-cookie";
@@ -116,9 +116,18 @@ export async function me(req, res, next) {
     }
 }
 const OAUTH_STATE_COOKIE = "ib_oauth_state";
-function getFrontendBaseUrl() {
+function getFrontendBaseUrl(req) {
     if (env.FRONTEND_URL)
         return env.FRONTEND_URL.replace(/\/$/, "");
+    if (req) {
+        const reqOrigin = getRequestOrigin({
+            get: (name) => req.get(name),
+            protocol: req.protocol,
+        });
+        if (reqOrigin && (process.env.VERCEL || !reqOrigin.includes("localhost"))) {
+            return reqOrigin;
+        }
+    }
     const firstOrigin = env.CORS_ORIGIN.split(",")[0]?.trim();
     return (firstOrigin || "http://localhost:3000").replace(/\/$/, "");
 }
@@ -141,7 +150,7 @@ export async function authProviders(_req, res) {
     });
 }
 export async function googleAuthStart(req, res) {
-    const frontendUrl = getFrontendBaseUrl();
+    const frontendUrl = getFrontendBaseUrl(req);
     const nextPath = sanitizeNextPath(req.query.next);
     if (!env.GOOGLE_CLIENT_ID ||
         !env.GOOGLE_CLIENT_SECRET ||
@@ -167,7 +176,7 @@ export async function googleAuthStart(req, res) {
     res.redirect(authUrl.toString());
 }
 export async function googleAuthCallback(req, res) {
-    const frontendUrl = getFrontendBaseUrl();
+    const frontendUrl = getFrontendBaseUrl(req);
     const rawStateCookie = req.cookies?.[OAUTH_STATE_COOKIE];
     res.clearCookie(OAUTH_STATE_COOKIE, {
         httpOnly: true,

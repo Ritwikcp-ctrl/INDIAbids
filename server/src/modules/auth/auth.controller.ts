@@ -2,7 +2,7 @@ import type { Request, Response, NextFunction } from "express";
 import { randomBytes } from "node:crypto";
 
 import { AppError } from "../../lib/app-error";
-import { env } from "../../config/env";
+import { env, getRequestOrigin } from "../../config/env";
 import { loginSchema, registerSchema } from "./auth.schema";
 
 import * as authService from "./auth.services";
@@ -183,8 +183,17 @@ export async function me(
 
 const OAUTH_STATE_COOKIE = "ib_oauth_state";
 
-function getFrontendBaseUrl(): string {
+function getFrontendBaseUrl(req?: Request): string {
   if (env.FRONTEND_URL) return env.FRONTEND_URL.replace(/\/$/, "");
+  if (req) {
+    const reqOrigin = getRequestOrigin({
+      get: (name) => req.get(name),
+      protocol: req.protocol,
+    });
+    if (reqOrigin && (process.env.VERCEL || !reqOrigin.includes("localhost"))) {
+      return reqOrigin;
+    }
+  }
   const firstOrigin = env.CORS_ORIGIN.split(",")[0]?.trim();
   return (firstOrigin || "http://localhost:3000").replace(/\/$/, "");
 }
@@ -216,7 +225,7 @@ export async function googleAuthStart(
   req: Request,
   res: Response
 ): Promise<void> {
-  const frontendUrl = getFrontendBaseUrl();
+  const frontendUrl = getFrontendBaseUrl(req);
   const nextPath = sanitizeNextPath(req.query.next);
 
   if (
@@ -256,7 +265,7 @@ export async function googleAuthCallback(
   req: Request,
   res: Response
 ): Promise<void> {
-  const frontendUrl = getFrontendBaseUrl();
+  const frontendUrl = getFrontendBaseUrl(req);
   const rawStateCookie = req.cookies?.[OAUTH_STATE_COOKIE];
 
   res.clearCookie(OAUTH_STATE_COOKIE, {

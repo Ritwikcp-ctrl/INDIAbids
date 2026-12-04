@@ -7,7 +7,7 @@ const envSchema = z.object({
         .default("development"),
     PORT: z.coerce.number().int().min(1).max(65_535).default(4000),
     DATABASE_URL: z.string().min(1),
-    CORS_ORIGIN: z.string().min(1),
+    CORS_ORIGIN: z.preprocess(emptyToUndefined, z.string().min(1).default("http://localhost:3000")),
     LOG_LEVEL: z
         .enum(["fatal", "error", "warn", "info", "debug", "trace"])
         .default("info"),
@@ -46,4 +46,16 @@ export function getAllowedOrigins() {
         }
     }
     return origins;
+}
+/**
+ * Resolves the external request origin (`https://host`) respecting proxy headers.
+ */
+export function getRequestOrigin(headers) {
+    const forwardedHost = headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+    const host = forwardedHost || headers.get("host")?.trim();
+    if (!host)
+        return null;
+    const forwardedProto = headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+    const proto = forwardedProto || headers.protocol || "https";
+    return `${proto}://${host}`.replace(/\/+$/, "");
 }

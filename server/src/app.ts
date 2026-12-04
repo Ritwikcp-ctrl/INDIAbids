@@ -6,7 +6,7 @@ import pinoHttp from "pino-http";
 import cookieParser from "cookie-parser";
 import { randomUUID } from "node:crypto";
 
-import { env, getAllowedOrigins } from "./config/env.js";
+import { env, getAllowedOrigins, getRequestOrigin } from "./config/env.js";
 import { logger } from "./lib/logger.js";
 
 import healthRoutes from "./routes/health.routes.js";
@@ -41,15 +41,34 @@ app.use(
 
 const allowedOrigins = getAllowedOrigins();
 
-app.use(
-  cors({
-    origin: allowedOrigins.length === 1 ? allowedOrigins[0] : allowedOrigins,
+app.use((req, res, next) => {
+  const sameRequestOrigin = getRequestOrigin({
+    get: (name) => req.get(name),
+    protocol: req.protocol,
+  });
+
+  return cors({
+    origin: (origin, callback) => {
+      if (!origin) {
+        callback(null, true);
+        return;
+      }
+      const normalized = origin.trim().replace(/\/+$/, "");
+      if (
+        allowedOrigins.includes(normalized) ||
+        (sameRequestOrigin && normalized === sameRequestOrigin)
+      ) {
+        callback(null, true);
+        return;
+      }
+      callback(null, false);
+    },
     credentials: true,
     methods: ["GET", "POST", "PATCH", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization", "X-Manage-Token"],
     maxAge: 86_400,
-  })
-);
+  })(req, res, next);
+});
 
 app.use((req, res, next) => {
   const requestId = randomUUID();
