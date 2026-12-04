@@ -92,70 +92,63 @@ All checks below ran after all backend and frontend edits were finalized:
 
 ---
 
-## 3. Steps to Deploy the Backend on Vercel
+## 3. Steps to Deploy on Vercel (Multi-Service Project)
 
-Vercel packaging is now configured at the repository root:
-- [`vercel.json`](file:///home/ritwikrai/Desktop/INDIAbids/vercel.json)
+Both the Next.js frontend (`web`) and Express backend (`api`) are configured in [`vercel.json`](file:///home/ritwikrai/Desktop/INDIAbids/vercel.json) as a unified Vercel Services project sharing one domain and first-party cookies:
+- **`web`** (`root: "web"`, `framework: "nextjs"`): serves `/(.*)` (including Next.js routes `/api/testimonials` and `/api/founder-photo`).
+- **`api`** (`root: "."`, `framework: "express"`, `entrypoint: "api/index.mjs"`): serves `/api/v1` and `/api/v1/(.*)`.
 - [`api/index.mjs`](file:///home/ritwikrai/Desktop/INDIAbids/api/index.mjs) (exports the `esbuild` bundle generated at `dist/vercel.mjs`)
 - [`public/.gitkeep`](file:///home/ritwikrai/Desktop/INDIAbids/public/.gitkeep)
 - [`package.json`](file:///home/ritwikrai/Desktop/INDIAbids/package.json) (`build:vercel` & `prisma:generate`)
 
-### Step 1: Commit and Push Backend Changes to GitHub
-Review `git status` / `git diff` at the repo root (`/home/ritwikrai/Desktop/INDIAbids`), then commit and push `main` to GitHub.
+### Step 1: Import as a Multi-Service Vercel Project
+1. Go to **Vercel Dashboard → Add New → Project** and import `Ritwikcp-ctrl/INDIAbids` (or select **Import Multi-Service Project**).
+2. Keep **Root Directory** at `.` *(repository root)* — Vercel reads root [`vercel.json`](file:///home/ritwikrai/Desktop/INDIAbids/vercel.json) and builds both `web` and `api` automatically.
+3. Skip optional Marketplace Postgres/Redis integrations if using your existing Neon PostgreSQL and Redis URLs.
 
-### Step 2: Create a Separate Vercel Project for the Backend API
-1. Go to **Vercel Dashboard → Add New → Project** and import `Ritwikcp-ctrl/INDIAbids`.
-2. Set **Root Directory** to `.` *(repository root, NOT `web/`)*.
-3. Framework Preset: **Other** (Vercel reads `vercel.json` automatically: `npm run prisma:generate && npm run build && npm run build:vercel`).
-4. Add **Environment Variables** in Vercel Project Settings:
+### Step 2: Add Environment Variables in Vercel Project Settings
 
 | Variable | Recommended Production Value | Notes |
 | --- | --- | --- |
 | `NODE_ENV` | `production` | Required |
 | `DATABASE_URL` | Neon PostgreSQL pooled URL (`?sslmode=verify-full`) | Required |
 | `REDIS_URL` | Upstash / Redis TLS URL (`rediss://...`) | Required (falls back to Postgres on failure) |
-| `CORS_ORIGIN` | `https://your-frontend.vercel.app,https://indiabids.in` | Comma-separated frontend origins, no trailing slash |
-| `FRONTEND_URL` | `https://your-frontend.vercel.app` (or `https://indiabids.in`) | Used for Google OAuth redirects |
 | `TRUST_PROXY` | `1` | Already auto-enabled on `VERCEL`, good to keep `1` |
 | `ACCESS_TOKEN_SECRET` | `openssl rand -base64 48` | Must decode to >= 32 bytes (min 43 base64 chars) |
 | `ACCESS_TOKEN_ISSUER` | `bidindia-api` | Or `indiabids-api` |
 | `ACCESS_TOKEN_AUDIENCE` | `bidindia-web` | Or `indiabids-web` |
 | `ACCESS_TOKEN_TTL_MINUTES` | `15` | `5`–`60` |
 | `REFRESH_TOKEN_TTL_DAYS` | `30` | `1`–`90` |
-| `RAZORPAY_KEY_ID` | Live or Test Razorpay Key ID | Matches `NEXT_PUBLIC_RAZORPAY_KEY_ID` on frontend |
+| `RAZORPAY_KEY_ID` | Live or Test Razorpay Key ID | Used server-side for order creation |
+| `NEXT_PUBLIC_RAZORPAY_KEY_ID` | Same Razorpay Key ID as above | Baked into Next.js checkout client |
 | `RAZORPAY_KEY_SECRET` | Matching Razorpay Key Secret | Required for `orders.create` & checkout verification |
 | `RAZORPAY_WEBHOOK_SECRET` | Razorpay Webhook Secret | Required for `/api/v1/payments/webhooks/razorpay` |
 | `PAYMENT_ORDER_TTL_MINUTES` | `30` | `5`–`60` |
+| `CORS_ORIGIN` | `https://<your-vercel-domain>,https://indiabids.in` | Optional when same-origin (defaults safely) |
+| `FRONTEND_URL` | `https://<your-vercel-domain>` (or `https://indiabids.in`) | Optional when same-origin; used for Google OAuth redirects |
 | `GOOGLE_CLIENT_ID` | *(from Google Cloud Console)* | Optional; enables Google Sign-In |
 | `GOOGLE_CLIENT_SECRET` | *(from Google Cloud Console)* | Optional; enables Google Sign-In |
-| `GOOGLE_REDIRECT_URI` | `https://<backend-domain>/api/v1/auth/google/callback` | Must also be added in Google OAuth Authorized Redirect URIs |
-| `COOKIE_SAME_SITE` | `none` *(if frontend & backend are on different domains)* | Use `lax` if sharing the same root domain (e.g., `indiabids.in` + `api.indiabids.in`) |
-| `COOKIE_SECURE` | `true` | Required over HTTPS / `SameSite=none` |
+| `GOOGLE_REDIRECT_URI` | `https://<your-vercel-domain>/api/v1/auth/google/callback` | Must also be added in Google OAuth Authorized Redirect URIs |
+| `COOKIE_SAME_SITE` | `lax` *(same-origin default on unified domain)* | First-party cookies work in Safari & Chrome |
+| `COOKIE_SECURE` | `true` | Required over HTTPS |
 
-> **Important Cookie & OAuth Domain Tip:**  
-> If your frontend is on `https://indiabids.vercel.app` and your backend is on `https://indiabids-api.vercel.app`, Safari ITP and strict privacy browsers may block cross-site third-party cookies (`SameSite=None`). For 100% reliable refresh sessions across every browser, attach custom subdomains under one root domain—for example `https://indiabids.in` (`web/`) and `https://api.indiabids.in` (backend)—or proxy `/api/v1/*` through Next.js rewrites on the frontend.
+> **Why Same-Origin Multi-Service Helps:** Because `web` (`/(.*)`) and `api` (`/api/v1/(.*)`) share one Vercel domain, [web/api/client.ts](file:///home/ritwikrai/Desktop/INDIAbids/web/api/client.ts) automatically uses `"/api/v1"` (`NEXT_PUBLIC_API_URL` is optional), keeping auth refresh cookies first-party across Safari, Chrome, and Vercel Preview URLs.
 
-5. Deploy!
-
-### Step 3: Verify Backend Endpoints After Deploy
+### Step 3: Deploy & Verify Endpoints
+After deploying on Vercel, verify:
 ```bash
-curl https://<your-backend-domain>/
-curl https://<your-backend-domain>/api/v1/health
-curl https://<your-backend-domain>/api/v1/ready
-curl https://<your-backend-domain>/api/v1/categories
-curl https://<your-backend-domain>/api/v1/boards/media-news-national
+curl https://<your-vercel-domain>/api/v1/health
+curl https://<your-vercel-domain>/api/v1/ready
+curl https://<your-vercel-domain>/api/v1/categories
+curl https://<your-vercel-domain>/api/v1/boards/media-news-national
 ```
-Verify `/api/v1/ready` returns `database: "connected"` and `redis: "connected"`, and `minBidPaise` is `"20000"`.
+Confirm `/api/v1/ready` returns `database: "connected"` and `redis: "connected"`, and `minBidPaise` is `"20000"`.
 
-### Step 4: Connect Frontend (`web/`) & Webhooks
-1. In your **Frontend Vercel project** (`web/`):
-   - Set `NEXT_PUBLIC_API_URL=https://<your-backend-domain>/api/v1`
-   - Set `NEXT_PUBLIC_RAZORPAY_KEY_ID=<your-razorpay-key-id>`
-   - Trigger a frontend redeploy so `NEXT_PUBLIC_*` client env vars bake into the bundle.
-2. In **Razorpay Dashboard → Account & Settings → Webhooks**:
-   - Webhook URL: `https://<your-backend-domain>/api/v1/payments/webhooks/razorpay`
+### Step 4: Configure Razorpay Webhook & Google OAuth
+1. In **Razorpay Dashboard → Account & Settings → Webhooks**:
+   - Webhook URL: `https://<your-vercel-domain>/api/v1/payments/webhooks/razorpay`
    - Secret: identical to `RAZORPAY_WEBHOOK_SECRET`
    - Active Events: `payment.captured`, `payment.failed`
-3. In **Google Cloud Console → Credentials → OAuth 2.0 Client** (if using Google Sign-In):
-   - Authorized Redirect URI: `https://<your-backend-domain>/api/v1/auth/google/callback`
-4. Finally, open `/register` on the live site and register your first real authenticated user!
+2. In **Google Cloud Console → Credentials → OAuth 2.0 Client** (if using Google Sign-In):
+   - Authorized Redirect URI: `https://<your-vercel-domain>/api/v1/auth/google/callback`
+3. Open `/register` on the live site and register your first real authenticated user.

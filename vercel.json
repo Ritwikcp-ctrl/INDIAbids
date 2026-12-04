@@ -1,12 +1,36 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "version": 2,
-  "buildCommand": "npm run prisma:generate && npm run build && npm run build:vercel",
-  "outputDirectory": "public",
+  "services": {
+    "web": {
+      "root": "web",
+      "framework": "nextjs",
+      "buildCommand": "npm run build"
+    },
+    "api": {
+      "root": ".",
+      "framework": "express",
+      "entrypoint": "api/index.mjs",
+      "buildCommand": "npm run prisma:generate && npm run build && npm run build:vercel"
+    }
+  },
   "rewrites": [
     {
+      "source": "/api/v1/(.*)",
+      "destination": {
+        "service": "api"
+      }
+    },
+    {
+      "source": "/api/v1",
+      "destination": {
+        "service": "api"
+      }
+    },
+    {
       "source": "/(.*)",
-      "destination": "/api/index"
+      "destination": {
+        "service": "web"
+      }
     }
   ]
 }
