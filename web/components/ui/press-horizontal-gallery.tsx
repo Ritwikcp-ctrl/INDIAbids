@@ -436,23 +436,12 @@ export function PressHorizontalGallery() {
       </div>
 
       <div className="relative flex h-full flex-col justify-between pb-6 pt-20 sm:pt-24">
-        {/* Top "SCROLL DOWN" Editorial Header */}
+        {/* Editorial Header */}
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 sm:flex-row sm:items-end sm:justify-between sm:px-6">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#F5EFE2]/15 bg-[#1E1E24]/85 px-3 py-1 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#60A5FA]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#60A5FA] animate-pulse" />
-              <span>SCROLL DOWN · PRESS ARCHIVE</span>
-            </div>
-
-            <div className="mt-2.5 flex flex-wrap items-center gap-3">
-              <h2 className="font-pixel text-2xl font-bold tracking-[0.02em] text-[#F5EFE2] sm:text-3xl">
-                WHERE AD BUDGETS DISAPPEAR
-              </h2>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#2F6FED]/20 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#60A5FA]">
-                <ArrowDown className="h-3 w-3 animate-bounce" />
-                Scroll to scan cuttings
-              </span>
-            </div>
+            <h2 className="font-pixel text-2xl font-bold tracking-[0.02em] text-[#F5EFE2] sm:text-3xl">
+              WHERE AD BUDGETS DISAPPEAR
+            </h2>
             <p className="mt-1 max-w-xl text-xs text-[#B0A89B] sm:text-[13px]">
               Newspaper &amp; magazine clippings on why businesses overspend on opaque ads—before entering the transparent INDIAbids ledger below.
             </p>
