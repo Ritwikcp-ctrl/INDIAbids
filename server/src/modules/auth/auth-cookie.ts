@@ -5,11 +5,11 @@ const usesHttps = (env.FRONTEND_URL || env.CORS_ORIGIN)
   .toLowerCase()
   .includes("https://");
 
-const isSecureCookie = env.COOKIE_SECURE
+export const isSecureCookie = env.COOKIE_SECURE
   ? env.COOKIE_SECURE === "true"
   : env.NODE_ENV === "production" && usesHttps;
 
-const cookieSameSite: "lax" | "strict" | "none" =
+export const cookieSameSite: "lax" | "strict" | "none" =
   env.COOKIE_SAME_SITE ?? (isSecureCookie ? "none" : "lax");
 
 export const REFRESH_COOKIE_NAME = isSecureCookie

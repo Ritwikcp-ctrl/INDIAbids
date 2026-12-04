@@ -1,10 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
-import { AppError } from "../../lib/app-error.js";
 import {
-  createPaymentOrderSchema,
   verifyPaymentSchema,
   paymentIdSchema,
-  idempotencyKeySchema,
 } from "./payment.schemas.js";
 import * as paymentService from "./payment.service.js";
 
@@ -33,10 +30,7 @@ export async function getPaymentStatus(
   next: NextFunction
 ): Promise<void> {
   try {
-    const { id } = req.params;
-    if (!id) {
-      throw new AppError(400, "PAYMENT_ID_REQUIRED", "Payment ID is required.");
-    }
+    const { id } = paymentIdSchema.parse(req.params);
 
     const payment = await paymentService.getPaymentStatus(id);
 

@@ -30,7 +30,7 @@ export async function createAccessToken(
   })
     .setProtectedHeader({
       alg: "HS256",
-      type: "JWT",
+      typ: "JWT",
     })
     .setSubject(userId)
     .setIssuer(env.ACCESS_TOKEN_ISSUER)

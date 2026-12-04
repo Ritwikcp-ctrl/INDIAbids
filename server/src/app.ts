@@ -6,7 +6,7 @@ import pinoHttp from "pino-http";
 import cookieParser from "cookie-parser";
 import { randomUUID } from "node:crypto";
 
-import { env } from "./config/env.js";
+import { env, getAllowedOrigins } from "./config/env.js";
 import { logger } from "./lib/logger.js";
 
 import healthRoutes from "./routes/health.routes.js";
@@ -27,7 +27,9 @@ import { errorHandler } from "./middleware/error-handler.js";
 
 const app = express();
 
-app.set("trust proxy", env.TRUST_PROXY);
+const effectiveTrustProxy =
+  env.TRUST_PROXY > 0 ? env.TRUST_PROXY : process.env.VERCEL ? 1 : 0;
+app.set("trust proxy", effectiveTrustProxy);
 app.disable("x-powered-by");
 
 app.use(
@@ -37,9 +39,7 @@ app.use(
   })
 );
 
-const allowedOrigins = env.CORS_ORIGIN.split(",")
-  .map((o) => o.trim().replace(/\/$/, ""))
-  .filter(Boolean);
+const allowedOrigins = getAllowedOrigins();
 
 app.use(
   cors({
@@ -68,8 +68,13 @@ app.use(
 app.use(
   express.json({
     limit: "100kb",
-    verify: (req, res, buffer) => {
-      if (req.url?.startsWith("/api/v1/payments/webhooks/razorpay")) {
+    verify: (req, _res, buffer) => {
+      const requestPath = (
+        (req as { originalUrl?: string }).originalUrl ||
+        req.url ||
+        ""
+      ).split("?")[0];
+      if (requestPath === "/api/v1/payments/webhooks/razorpay") {
         req.rawBody = Buffer.from(buffer);
       }
     },

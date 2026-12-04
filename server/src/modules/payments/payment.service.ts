@@ -284,8 +284,8 @@ export async function verifyPayment(input: VerifyPaymentInput) {
     throw new AppError(404, "PAYMENT_NOT_FOUND", "Payment record not found for this order.");
   }
 
-  if (payment.status === "FAILED" && !payment.providerOrderId) {
-    throw new AppError(409, "PAYMENT_FAILED", "This payment order has already failed.");
+  if (payment.status === "REFUNDED" || payment.status === "REFUND_PENDING") {
+    throw new AppError(409, "PAYMENT_REFUNDED", "Cannot verify a refunded payment.");
   }
 
   return reconcileCapturedPayment({

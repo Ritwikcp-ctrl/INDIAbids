@@ -132,6 +132,10 @@ export async function handleRazorpayWebhook(
     const amount = entity?.amount;
     const currency = entity?.currency || "INR";
 
+    if (entity?.captured === false) {
+      throw new AppError(400, "WEBHOOK_PAYMENT_NOT_CAPTURED", "Payment entity is not marked captured.");
+    }
+
     if (typeof amount !== "number" || !Number.isInteger(amount) || amount <= 0) {
       throw new AppError(400, "WEBHOOK_PAYMENT_DATA_INVALID", "Invalid payment amount.");
     }

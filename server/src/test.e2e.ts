@@ -1,16 +1,25 @@
 import { createHmac } from "node:crypto";
 import app from "./app.js";
 import { prisma } from "./lib/prisma.js";
-import { redis, getTopRankings } from "./lib/redis.js";
+import { leaderboardKey, redis, getTopRankings } from "./lib/redis.js";
 import { env } from "./config/env.js";
 
 async function runE2ETest() {
+  if (env.NODE_ENV === "production" && process.env.ALLOW_E2E_IN_PROD !== "true") {
+    throw new Error("Refusing to run synthetic E2E test in production.");
+  }
+
   console.log("=== STARTING INDIAbids BACKEND END-TO-END TEST ===");
 
   // Helper for requests
   const server = app.listen(0);
   const port = (server.address() as any).port;
   const baseUrl = `http://127.0.0.1:${port}/api/v1`;
+
+  let createdBoardId: string | null = null;
+  let createdBusinessId: string | null = null;
+  let createdUserId: string | null = null;
+  let createdEventId: string | null = null;
 
   try {
     // 1. Check boards
@@ -19,6 +28,7 @@ async function runE2ETest() {
     const boardData = await boardRes.json();
     if (!boardData.success) throw new Error("Failed to get board: " + JSON.stringify(boardData));
     const board = boardData.data.board || boardData.data;
+    createdBoardId = board.id;
     console.log(`Board found: ${board.name} (Scope: ${board.scope}, MinBid: ${board.minBidPaise})`);
 
     // 2. Place an anonymous bid
@@ -38,6 +48,7 @@ async function runE2ETest() {
     const bidResult = await bidRes.json();
     if (!bidResult.success) throw new Error("Bid placement failed: " + JSON.stringify(bidResult));
     const { paymentId, orderId, manageToken, businessId } = bidResult.data;
+    createdBusinessId = businessId;
     console.log("Bid placed successfully:", { paymentId, orderId, businessId, hasManageToken: !!manageToken });
     if (!manageToken) throw new Error("Expected manageToken for anonymous user!");
 
@@ -49,6 +60,7 @@ async function runE2ETest() {
     // 4. Simulate Razorpay Webhook (payment.captured)
     console.log("Step 3: Simulating Razorpay Webhook (payment.captured)...");
     const eventId = `evt_test_${Date.now()}`;
+    createdEventId = eventId;
     const providerPaymentId = `pay_test_${Date.now()}`;
     const webhookPayload = JSON.stringify({
       event: "payment.captured",
@@ -127,6 +139,7 @@ async function runE2ETest() {
     });
     const regData = await regRes.json();
     const accessToken = regData.data.accessToken;
+    createdUserId = regData.data.user.id;
 
     // Claim listing
     const claimRes = await fetch(`${baseUrl}/manage/${manageToken}/claim`, {
@@ -163,9 +176,21 @@ async function runE2ETest() {
     console.log(">>> ALL BACKEND FLOWS PASSED PERFECTLY! <<<");
     console.log("==========================================\n");
   } finally {
-    // Clean up test records
-    await prisma.$executeRawUnsafe(`TRUNCATE TABLE "PaymentWebhookEvent", "Bid", "Payment", "BoardMembership", "Business", "AuthSession", "User" CASCADE;`);
-    await redis.flushdb();
+    // Clean up ONLY synthetic test records created by this test run
+    if (createdEventId) {
+      await prisma.paymentWebhookEvent.deleteMany({
+        where: { eventId: createdEventId },
+      });
+    }
+    if (createdBusinessId) {
+      await prisma.business.deleteMany({ where: { id: createdBusinessId } });
+    }
+    if (createdUserId) {
+      await prisma.user.deleteMany({ where: { id: createdUserId } });
+    }
+    if (createdBoardId && createdBusinessId) {
+      await redis.zrem(leaderboardKey(createdBoardId), createdBusinessId);
+    }
     server.close();
   }
 }

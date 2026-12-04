@@ -9,6 +9,7 @@ import * as authService from "./auth.services";
 
 import {
   clearRefreshCookie,
+  isSecureCookie,
   REFRESH_COOKIE_NAME,
   setRefreshCookie,
 } from "./auth-cookie";
@@ -97,6 +98,14 @@ export async function refresh(
       },
     });
   } catch (error) {
+    if (
+      error instanceof AppError &&
+      (error.code === "INVALID_REFRESH_TOKEN" ||
+        error.code === "REFRESH_TOKEN_EXPIRED" ||
+        error.code === "REFRESH_TOKEN_REUSE_DETECTED")
+    ) {
+      clearRefreshCookie(res);
+    }
     next(error);
   }
 }
@@ -114,6 +123,7 @@ export async function logout(
     }
 
     clearRefreshCookie(res);
+    res.setHeader("Cache-Control", "no-store");
 
     res.status(204).send();
   } catch (error) {
@@ -224,7 +234,7 @@ export async function googleAuthStart(
     JSON.stringify({ state: stateToken, next: nextPath }),
     {
       httpOnly: true,
-      secure: env.NODE_ENV === "production",
+      secure: isSecureCookie,
       sameSite: "lax",
       path: "/",
       maxAge: 10 * 60 * 1000,
@@ -251,7 +261,7 @@ export async function googleAuthCallback(
 
   res.clearCookie(OAUTH_STATE_COOKIE, {
     httpOnly: true,
-    secure: env.NODE_ENV === "production",
+    secure: isSecureCookie,
     sameSite: "lax",
     path: "/",
   });

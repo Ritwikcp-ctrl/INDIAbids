@@ -6,10 +6,16 @@ import { env } from "../../config/env.js";
 import { generateManageToken, hashManageToken } from "../../lib/manage-token.js";
 import {
   getTopRankings,
-  getBusinessRank,
+  reconcileBoardLeaderboard,
   updateRedisLeaderboard,
-  calculateLeaderboardScore,
 } from "../../lib/redis.js";
+import {
+  DEFAULT_BID_INCREMENT_PAISE,
+  NATIONAL_MIN_BID_PAISE,
+  resolveCanonicalState,
+  slugifyStateName,
+  STATE_MIN_BID_PAISE,
+} from "../boards/india-states.js";
 import { razorpay } from "../payments/razorpay.js";
 import { paiseToInr } from "./bidding.money.js";
 import { slugify, createFallbackBusinessSlug, createUniqueallbackSlug } from "../../lib/slug.js";
@@ -39,20 +45,29 @@ export async function placeBid(userId: string | null, input: PlaceBidInput) {
     const scope = input.scope || "NATIONAL";
     let key: string;
     let name: string;
-    let minBidPaise = 50000n; // Default ₹500 for National
+    let canonicalState: string | null = null;
+    let minBidPaise = NATIONAL_MIN_BID_PAISE; // Default ₹200 for National
 
     if (scope === "NATIONAL") {
       key = `${category.slug}-national`;
       name = `${category.name} - National`;
-      minBidPaise = 50000n;
+      minBidPaise = NATIONAL_MIN_BID_PAISE;
     } else {
       const trimmedState = input.state?.trim();
       if (!trimmedState) {
         throw new AppError(400, "STATE_REQUIRED", "State is required for state boards.");
       }
-      key = `${category.slug}-${trimmedState.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
-      name = `${category.name} - ${trimmedState}`;
-      minBidPaise = 10000n; // Default ₹100 for State
+      canonicalState = resolveCanonicalState(trimmedState);
+      if (!canonicalState) {
+        throw new AppError(
+          400,
+          "INVALID_STATE",
+          `Unsupported Indian state/UT '${trimmedState}'.`
+        );
+      }
+      key = `${category.slug}-${slugifyStateName(canonicalState)}`;
+      name = `${category.name} - ${canonicalState}`;
+      minBidPaise = STATE_MIN_BID_PAISE; // Default ₹100 for State
     }
 
     board = await prisma.board.upsert({
@@ -63,10 +78,10 @@ export async function placeBid(userId: string | null, input: PlaceBidInput) {
         key,
         name,
         scope,
-        state: scope === "STATE" ? input.state?.trim() || null : null,
+        state: scope === "STATE" ? canonicalState : null,
         country: "IN",
         minBidPaise,
-        bidIncrementPaise: 100n,
+        bidIncrementPaise: DEFAULT_BID_INCREMENT_PAISE,
         status: "ACTIVE",
       },
       include: { category: true },
@@ -81,7 +96,24 @@ export async function placeBid(userId: string | null, input: PlaceBidInput) {
     throw new AppError(409, "BOARD_UNAVAILABLE", "This board is not currently accepting bids.");
   }
 
-  // 1b. Check idempotency BEFORE creating any new Business/BoardMembership
+  // 1b. Resolve manageToken business id upfront for strict idempotency checks
+  let tokenBusinessId: string | null = null;
+  if (input.manageToken) {
+    const tokenHash = hashManageToken(input.manageToken);
+    const matchedByToken = await prisma.business.findUnique({
+      where: { manageTokenHash: tokenHash },
+      select: { id: true },
+    });
+    if (!matchedByToken) {
+      throw new AppError(404, "BUSINESS_NOT_FOUND", "No listing found for the provided manage token.");
+    }
+    if (input.businessId && matchedByToken.id !== input.businessId) {
+      throw new AppError(400, "BUSINESS_TOKEN_MISMATCH", "Manage token does not match businessId.");
+    }
+    tokenBusinessId = matchedByToken.id;
+  }
+
+  // 1c. Check idempotency BEFORE creating any new Business/BoardMembership
   if (input.idempotencyKey) {
     const existingPayment = await prisma.payment.findUnique({
       where: { idempotencyKey: input.idempotencyKey },
@@ -96,7 +128,9 @@ export async function placeBid(userId: string | null, input: PlaceBidInput) {
         existingPayment.membership.boardId !== board.id ||
         existingPayment.amountPaise !== input.amountPaise ||
         (input.businessId && existingPayment.businessId !== input.businessId) ||
-        (existingPayment.business.ownerId && existingPayment.business.ownerId !== userId)
+        (tokenBusinessId && existingPayment.businessId !== tokenBusinessId) ||
+        (existingPayment.business.ownerId && existingPayment.business.ownerId !== userId) ||
+        (existingPayment.initiatedById && existingPayment.initiatedById !== userId)
       ) {
         throw new AppError(
           409,
@@ -105,11 +139,32 @@ export async function placeBid(userId: string | null, input: PlaceBidInput) {
         );
       }
 
-      if (existingPayment.status === "FAILED" || !existingPayment.providerOrderId) {
+      if (existingPayment.status === "SUCCEEDED") {
+        throw new AppError(
+          409,
+          "PAYMENT_ALREADY_SUCCEEDED",
+          "This bid payment has already succeeded."
+        );
+      }
+
+      if (
+        existingPayment.status === "FAILED" ||
+        existingPayment.status === "REFUNDED" ||
+        existingPayment.status === "REFUND_PENDING" ||
+        !existingPayment.providerOrderId
+      ) {
         throw new AppError(
           409,
           "PAYMENT_ALREADY_FAILED",
           "This payment attempt failed. Please submit a new bid request."
+        );
+      }
+
+      if (existingPayment.expiresAt && existingPayment.expiresAt <= new Date()) {
+        throw new AppError(
+          409,
+          "PAYMENT_ORDER_EXPIRED",
+          "This payment order has expired. Please start a new bid."
         );
       }
 
@@ -130,17 +185,19 @@ export async function placeBid(userId: string | null, input: PlaceBidInput) {
   let business = null;
   let oneTimeManageToken: string | null = null;
 
-  if (input.manageToken) {
+  if (tokenBusinessId) {
     // Anonymous raising bid via manageToken
-    const tokenHash = hashManageToken(input.manageToken);
     business = await prisma.business.findUnique({
-      where: { manageTokenHash: tokenHash },
+      where: { id: tokenBusinessId },
     });
     if (!business) {
       throw new AppError(404, "BUSINESS_NOT_FOUND", "No listing found for the provided manage token.");
     }
     if (business.status !== "ACTIVE") {
       throw new AppError(403, "BUSINESS_UNAVAILABLE", "This listing is not active.");
+    }
+    if (business.categoryId !== board.categoryId) {
+      throw new AppError(409, "CATEGORY_MISMATCH", "Business category does not match the selected board.");
     }
   } else if (input.businessId) {
     // Authenticated owner raising bid via businessId
@@ -158,6 +215,9 @@ export async function placeBid(userId: string | null, input: PlaceBidInput) {
     }
     if (business.status !== "ACTIVE") {
       throw new AppError(403, "BUSINESS_UNAVAILABLE", "This listing is not active.");
+    }
+    if (business.categoryId !== board.categoryId) {
+      throw new AppError(409, "CATEGORY_MISMATCH", "Business category does not match the selected board.");
     }
   } else {
     // New business creation
@@ -232,7 +292,7 @@ export async function placeBid(userId: string | null, input: PlaceBidInput) {
   });
 
   // 4. Validate Minimum Bid
-  // Entering a board requires at least board.minBidPaise (₹500 National / ₹100 State).
+  // Entering a board requires at least board.minBidPaise (₹200 National / ₹100 State).
   // Subsequent top-ups on the same board require at least board.bidIncrementPaise (₹1).
   const currentSpend = membership.totalSpendPaise;
 
@@ -556,6 +616,10 @@ export async function getLeaderboard(
       const bTime = b.lastBidAt?.getTime() ?? Number.MAX_SAFE_INTEGER;
       return aTime - bTime;
     });
+
+  if (activeMemberships.length < redisEntries.length) {
+    void reconcileBoardLeaderboard(board.id);
+  }
 
   const entries: LeaderboardEntry[] = activeMemberships.map((m, idx) => ({
     rank: idx + 1,

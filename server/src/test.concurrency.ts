@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 import app from "./app.js";
 import { prisma } from "./lib/prisma.js";
-import { redis } from "./lib/redis.js";
+import { leaderboardKey, redis } from "./lib/redis.js";
 import { env } from "./config/env.js";
 
 /**
@@ -12,12 +12,20 @@ import { env } from "./config/env.js";
  * 4. Amount mismatch in webhook is rejected (400 AMOUNT_MISMATCH).
  */
 async function runConcurrencyTests() {
+  if (env.NODE_ENV === "production" && process.env.ALLOW_E2E_IN_PROD !== "true") {
+    throw new Error("Refusing to run concurrency test in production.");
+  }
+
   console.log("=== STARTING CONCURRENCY, IDEMPOTENCY & SECURITY TESTS ===");
 
   const server = app.listen(0);
   const address = server.address();
   const port = typeof address === "object" && address ? address.port : 0;
   const baseUrl = `http://127.0.0.1:${port}/api/v1`;
+
+  let createdBoardId: string | null = null;
+  let createdBusinessId: string | null = null;
+  const createdEventIds: string[] = [];
 
   try {
     const boardRes = await fetch(`${baseUrl}/boards/ai-media-generation-national`);
@@ -26,6 +34,7 @@ async function runConcurrencyTests() {
       throw new Error("Seeded board missing. Run server/src/seed.ts first.");
     }
     const board = boardJson.data.board || boardJson.data;
+    createdBoardId = board.id;
 
     // 1. Place anonymous bid
     const bidRes = await fetch(`${baseUrl}/bids`, {
@@ -44,6 +53,7 @@ async function runConcurrencyTests() {
       throw new Error("Initial bid failed: " + JSON.stringify(bidData));
     }
     const { orderId, businessId, manageToken } = bidData.data;
+    createdBusinessId = businessId;
 
     // 2. IDOR check: anonymous caller cannot bid with businessId without manageToken
     const idorRes = await fetch(`${baseUrl}/bids`, {
@@ -115,6 +125,10 @@ async function runConcurrencyTests() {
       .update(webhookBody)
       .digest("hex");
 
+    const evt1 = `evt_conc_1_${Date.now()}`;
+    const evt2 = `evt_conc_2_${Date.now()}`;
+    createdEventIds.push(evt1, evt2);
+
     await Promise.all([
       fetch(`${baseUrl}/payments/verify`, {
         method: "POST",
@@ -139,7 +153,7 @@ async function runConcurrencyTests() {
         headers: {
           "Content-Type": "application/json",
           "X-Razorpay-Signature": webhookSig,
-          "X-Razorpay-Event-Id": `evt_conc_1_${Date.now()}`,
+          "X-Razorpay-Event-Id": evt1,
         },
         body: webhookBody,
       }),
@@ -148,7 +162,7 @@ async function runConcurrencyTests() {
         headers: {
           "Content-Type": "application/json",
           "X-Razorpay-Signature": webhookSig,
-          "X-Razorpay-Event-Id": `evt_conc_2_${Date.now()}`,
+          "X-Razorpay-Event-Id": evt2,
         },
         body: webhookBody,
       }),
@@ -181,10 +195,17 @@ async function runConcurrencyTests() {
 
     console.log("=== ALL CONCURRENCY & SECURITY TESTS PASSED ===");
   } finally {
-    await prisma.$executeRawUnsafe(
-      `TRUNCATE TABLE "PaymentWebhookEvent", "Bid", "Payment", "BoardMembership", "Business", "AuthSession", "User" CASCADE;`
-    );
-    await redis.flushdb();
+    if (createdEventIds.length > 0) {
+      await prisma.paymentWebhookEvent.deleteMany({
+        where: { eventId: { in: createdEventIds } },
+      });
+    }
+    if (createdBusinessId) {
+      await prisma.business.deleteMany({ where: { id: createdBusinessId } });
+    }
+    if (createdBoardId && createdBusinessId) {
+      await redis.zrem(leaderboardKey(createdBoardId), createdBusinessId);
+    }
     server.close();
   }
 }
