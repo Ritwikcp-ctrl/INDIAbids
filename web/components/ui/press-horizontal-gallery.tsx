@@ -411,11 +411,12 @@ export function PressHorizontalGallery() {
   );
 
   return (
-    <section
-      ref={stageRef}
-      aria-label="Press clippings on advertising spend"
-      className="halftone-stage relative z-10 border-b border-[#303039] text-[#F5EFE2] md:-mt-[58px] md:h-dvh md:min-h-[660px] md:overflow-hidden"
-    >
+    <div className="relative md:-mt-[58px]">
+      <section
+        ref={stageRef}
+        aria-label="Press clippings on advertising spend"
+        className="halftone-stage relative z-10 border-b border-[#303039] text-[#F5EFE2] md:h-dvh md:min-h-[660px] md:overflow-hidden"
+      >
       {/* Subtle Blue & Creamy Ambient Stage Glows */}
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
         <div
@@ -494,6 +495,7 @@ export function PressHorizontalGallery() {
           </div>
         </div>
       </div>
-    </section>
+      </section>
+    </div>
   );
 }
