@@ -1,8 +1,6 @@
-import { env } from "../config/env";
-import { AppError } from "../lib/app-error";
-const allowedOrigins = env.CORS_ORIGIN.split(",")
-    .map((o) => o.trim().replace(/\/$/, ""))
-    .filter(Boolean);
+import { getAllowedOrigins } from "../config/env.js";
+import { AppError } from "../lib/app-error.js";
+const allowedOrigins = getAllowedOrigins();
 export function requireSameOrigin(req, res, next) {
     const origin = req.get("origin")?.trim().replace(/\/$/, "");
     if (!origin) {

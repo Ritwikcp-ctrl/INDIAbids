@@ -1,4 +1,5 @@
 import { prisma } from "./lib/prisma.js";
+import { DEFAULT_BID_INCREMENT_PAISE, INDIAN_STATES, NATIONAL_MIN_BID_PAISE, slugifyStateName, STATE_MIN_BID_PAISE, } from "./modules/boards/india-states.js";
 export const realCategories = [
     {
         name: "Media and News",
@@ -116,97 +117,106 @@ export const realCategories = [
         description: "Web3 protocols, crypto research, wealth advisory, and algorithmic trading",
     },
 ];
-export const indianStates = [
-    "Delhi",
-    "Maharashtra",
-    "Karnataka",
-    "Tamil Nadu",
-    "Telangana",
-    "Gujarat",
-    "Uttar Pradesh",
-    "West Bengal",
-    "Rajasthan",
-    "Kerala",
-    "Punjab",
-    "Haryana",
-    "Andhra Pradesh",
-    "Madhya Pradesh",
-    "Bihar",
-    "Odisha",
-    "Assam",
-    "Goa",
-    "Jharkhand",
-    "Chhattisgarh",
-    "Uttarakhand",
-    "Himachal Pradesh",
-    "Jammu and Kashmir",
-    "Chandigarh",
-    "Puducherry",
-    "Tripura",
-    "Meghalaya",
-    "Manipur",
-    "Nagaland",
-    "Arunachal Pradesh",
-    "Mizoram",
-    "Sikkim",
-    "Ladakh",
-    "Andaman and Nicobar Islands",
-    "Dadra and Nagar Haveli and Daman and Diu",
-    "Lakshadweep",
-];
-export async function cleanAndSeed() {
-    console.log("Purging all previous test data from Postgres...");
-    await prisma.$executeRawUnsafe(`TRUNCATE TABLE "PaymentWebhookEvent", "Bid", "Payment", "BoardMembership", "Business", "AuthSession", "User" CASCADE;`);
-    await prisma.$executeRawUnsafe(`TRUNCATE TABLE "Board", "Category" CASCADE;`);
-    console.log(`Database clean! Now seeding 23 real categories and 36 states/UTs boards...`);
+export const indianStates = [...INDIAN_STATES];
+/**
+ * Idempotently ensures the 23 curated categories and 851 boards (23 National at ₹200 min +
+ * 828 State/UT boards at ₹100 min) exist with current pricing, without modifying real user data.
+ */
+export async function seedCategoriesAndBoards() {
+    console.log("Syncing 23 real categories and 851 National/State boards (non-destructive)...");
     let totalBoards = 0;
     for (const catData of realCategories) {
-        const category = await prisma.category.create({
-            data: {
+        const category = await prisma.category.upsert({
+            where: { slug: catData.slug },
+            update: {
+                name: catData.name,
+                description: catData.description,
+            },
+            create: {
                 name: catData.name,
                 slug: catData.slug,
                 description: catData.description,
             },
         });
-        // 1. National Board (scope: NATIONAL, state: null, minBidPaise: 50,000 = ₹500)
+        // 1. National Board (scope: NATIONAL, state: null, minBidPaise: 20,000 = ₹200)
         const nationalKey = `${category.slug}-national`;
-        await prisma.board.create({
-            data: {
+        await prisma.board.upsert({
+            where: { key: nationalKey },
+            update: {
+                categoryId: category.id,
+                name: `${category.name} - National`,
+                scope: "NATIONAL",
+                state: null,
+                country: "IN",
+                minBidPaise: NATIONAL_MIN_BID_PAISE,
+                bidIncrementPaise: DEFAULT_BID_INCREMENT_PAISE,
+                status: "ACTIVE",
+            },
+            create: {
                 categoryId: category.id,
                 key: nationalKey,
                 name: `${category.name} - National`,
                 scope: "NATIONAL",
                 state: null,
                 country: "IN",
-                minBidPaise: 50000n, // ₹500
-                bidIncrementPaise: 100n, // ₹1
+                minBidPaise: NATIONAL_MIN_BID_PAISE, // ₹200
+                bidIncrementPaise: DEFAULT_BID_INCREMENT_PAISE, // ₹1
                 status: "ACTIVE",
             },
         });
         totalBoards++;
         // 2. State Boards (scope: STATE, state: stateName, minBidPaise: 10,000 = ₹100)
-        for (const state of indianStates) {
-            const stateKey = `${category.slug}-${state.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
-            await prisma.board.create({
-                data: {
-                    categoryId: category.id,
-                    key: stateKey,
-                    name: `${category.name} - ${state}`,
-                    scope: "STATE",
-                    state,
-                    country: "IN",
-                    minBidPaise: 10000n, // ₹100
-                    bidIncrementPaise: 100n, // ₹1
-                    status: "ACTIVE",
-                },
-            });
-            totalBoards++;
+        const stateChunkSize = 9;
+        for (let i = 0; i < INDIAN_STATES.length; i += stateChunkSize) {
+            const chunk = INDIAN_STATES.slice(i, i + stateChunkSize);
+            await Promise.all(chunk.map((state) => {
+                const stateKey = `${category.slug}-${slugifyStateName(state)}`;
+                return prisma.board.upsert({
+                    where: { key: stateKey },
+                    update: {
+                        categoryId: category.id,
+                        name: `${category.name} - ${state}`,
+                        scope: "STATE",
+                        state,
+                        country: "IN",
+                        minBidPaise: STATE_MIN_BID_PAISE,
+                        bidIncrementPaise: DEFAULT_BID_INCREMENT_PAISE,
+                        status: "ACTIVE",
+                    },
+                    create: {
+                        categoryId: category.id,
+                        key: stateKey,
+                        name: `${category.name} - ${state}`,
+                        scope: "STATE",
+                        state,
+                        country: "IN",
+                        minBidPaise: STATE_MIN_BID_PAISE, // ₹100
+                        bidIncrementPaise: DEFAULT_BID_INCREMENT_PAISE, // ₹1
+                        status: "ACTIVE",
+                    },
+                });
+            }));
+            totalBoards += chunk.length;
         }
     }
-    console.log(`Successfully seeded ${realCategories.length} categories and ${totalBoards} boards.`);
+    console.log(`Synced ${realCategories.length} categories and ${totalBoards} boards safely.`);
+}
+export async function cleanAndSeed() {
+    if (process.env.NODE_ENV === "production") {
+        throw new Error("Refusing to truncate database tables when NODE_ENV=production.");
+    }
+    if (process.env.CONFIRM_RESET !== "YES") {
+        throw new Error("Destructive reset requires CONFIRM_RESET=YES.");
+    }
+    console.log("Purging previous test data from Postgres...");
+    await prisma.$executeRawUnsafe(`TRUNCATE TABLE "PaymentWebhookEvent", "Bid", "Payment", "BoardMembership", "Business", "AuthSession", "User" CASCADE;`);
+    await prisma.$executeRawUnsafe(`TRUNCATE TABLE "Board", "Category" CASCADE;`);
+    await seedCategoriesAndBoards();
 }
 if (process.argv[1]?.endsWith("seed.ts")) {
-    cleanAndSeed()
+    const shouldReset = process.argv.includes("--reset");
+    const task = shouldReset ? cleanAndSeed() : seedCategoriesAndBoards();
+    task
         .then(() => process.exit(0))
         .catch((err) => {
         console.error("Seed error:", err);

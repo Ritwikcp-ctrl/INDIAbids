@@ -295,10 +295,13 @@ export async function updateBusiness(identifier, businessId, input) {
     }
     const existing = await prisma.business.findFirst({
         where: whereClause,
-        select: { id: true },
+        select: { id: true, status: true },
     });
     if (!existing) {
         throw new AppError(404, "BUSINESS_NOT_FOUND", "Business not found or access denied.");
+    }
+    if (existing.status !== "ACTIVE") {
+        throw new AppError(403, "BUSINESS_UNAVAILABLE", "Inactive listings cannot be modified.");
     }
     const updated = await prisma.business.update({
         where: { id: existing.id },

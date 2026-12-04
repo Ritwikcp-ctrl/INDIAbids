@@ -70,11 +70,12 @@ function createResilientPgSocket() {
     });
     return socket;
 }
+const globalForPrisma = globalThis;
 const adapter = new PrismaPg({
     connectionString: env.DATABASE_URL,
     stream: createResilientPgSocket,
-    max: 10,
-    idleTimeoutMillis: 20_000,
+    max: process.env.VERCEL ? 3 : 10,
+    idleTimeoutMillis: process.env.VERCEL ? 10_000 : 20_000,
     connectionTimeoutMillis: 15_000,
     keepAlive: true,
 }, {
@@ -85,6 +86,10 @@ const adapter = new PrismaPg({
         logger.error({ err }, "Unexpected PostgreSQL connection error");
     },
 });
-export const prisma = new PrismaClient({
-    adapter,
-});
+export const prisma = globalForPrisma.prisma ??
+    new PrismaClient({
+        adapter,
+    });
+if (process.env.NODE_ENV !== "production" || process.env.VERCEL) {
+    globalForPrisma.prisma = prisma;
+}

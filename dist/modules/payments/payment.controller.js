@@ -1,5 +1,4 @@
-import { AppError } from "../../lib/app-error.js";
-import { createPaymentOrderSchema, verifyPaymentSchema, paymentIdSchema, idempotencyKeySchema, } from "./payment.schemas.js";
+import { verifyPaymentSchema, paymentIdSchema, } from "./payment.schemas.js";
 import * as paymentService from "./payment.service.js";
 export async function verifyPayment(req, res, next) {
     try {
@@ -17,10 +16,7 @@ export async function verifyPayment(req, res, next) {
 }
 export async function getPaymentStatus(req, res, next) {
     try {
-        const { id } = req.params;
-        if (!id) {
-            throw new AppError(400, "PAYMENT_ID_REQUIRED", "Payment ID is required.");
-        }
+        const { id } = paymentIdSchema.parse(req.params);
         const payment = await paymentService.getPaymentStatus(id);
         res.setHeader("Cache-Control", "no-store");
         res.status(200).json({

@@ -3,28 +3,42 @@ import fs from "node:fs";
 import { env } from "../config/env.js";
 import { logger } from "./logger.js";
 import { prisma } from "./prisma.js";
+const globalForRedis = globalThis;
 function createRedisClient() {
+    const isServerless = Boolean(process.env.VERCEL);
+    const retryStrategy = (times) => {
+        if (isServerless && times > 5)
+            return null;
+        return Math.min(times * 100, 3000);
+    };
     if (env.REDIS_SOCKET_PATH && fs.existsSync(env.REDIS_SOCKET_PATH)) {
         return new Redis({
             path: env.REDIS_SOCKET_PATH,
-            retryStrategy: (times) => Math.min(times * 100, 3000),
-            maxRetriesPerRequest: 3,
+            retryStrategy,
+            maxRetriesPerRequest: isServerless ? 1 : 3,
+            connectTimeout: 4_000,
+            commandTimeout: 3_500,
             enableReadyCheck: true,
         });
     }
     return new Redis(env.REDIS_URL, {
-        retryStrategy: (times) => Math.min(times * 100, 3000),
-        maxRetriesPerRequest: 3,
+        retryStrategy,
+        maxRetriesPerRequest: isServerless ? 1 : 3,
+        connectTimeout: 4_000,
+        commandTimeout: 3_500,
         enableReadyCheck: true,
     });
 }
-export const redis = createRedisClient();
-redis.on("connect", () => {
-    logger.info("Redis connected successfully");
-});
-redis.on("error", (err) => {
-    logger.warn({ err }, "Redis connection error, will retry");
-});
+export const redis = globalForRedis.redis ?? createRedisClient();
+if (!globalForRedis.redis) {
+    globalForRedis.redis = redis;
+    redis.on("connect", () => {
+        logger.info("Redis connected successfully");
+    });
+    redis.on("error", (err) => {
+        logger.warn({ err }, "Redis connection error, will retry");
+    });
+}
 // Reference timestamp in seconds (~2096) for tie-breaking
 export const MAX_TS = 4_000_000_000;
 /**
@@ -42,6 +56,9 @@ export function calculateLeaderboardScore(totalSpendPaise, lastBidAt) {
 export function leaderboardKey(boardId) {
     return `leaderboard:v2:${boardId}`;
 }
+export function emptyLeaderboardKey(boardId) {
+    return `leaderboard:v2:${boardId}:empty`;
+}
 /**
  * Update Redis leaderboard for a business on a board
  */
@@ -49,10 +66,25 @@ export async function updateRedisLeaderboard(boardId, businessId, totalSpendPais
     try {
         const score = calculateLeaderboardScore(totalSpendPaise, lastBidAt);
         const key = leaderboardKey(boardId);
-        await redis.zadd(key, score, businessId);
+        await redis
+            .pipeline()
+            .del(emptyLeaderboardKey(boardId))
+            .zadd(key, score, businessId)
+            .exec();
     }
     catch (err) {
         logger.error({ err, boardId, businessId }, "Failed to update Redis leaderboard");
+    }
+}
+/**
+ * Remove a business (e.g. suspended listing) from Redis leaderboard
+ */
+export async function removeBusinessFromRedisLeaderboard(boardId, businessId) {
+    try {
+        await redis.zrem(leaderboardKey(boardId), businessId);
+    }
+    catch (err) {
+        logger.warn({ err, boardId, businessId }, "Failed to remove business from Redis leaderboard");
     }
 }
 /**
@@ -77,14 +109,19 @@ export async function reconcileBoardLeaderboard(boardId) {
             ],
         });
         const key = leaderboardKey(boardId);
+        const emptyKey = emptyLeaderboardKey(boardId);
         await redis.del(key);
         if (memberships.length > 0) {
             const pipeline = redis.pipeline();
+            pipeline.del(emptyKey);
             for (const m of memberships) {
                 const score = calculateLeaderboardScore(m.totalSpendPaise, m.lastBidAt);
                 pipeline.zadd(key, score, m.businessId);
             }
             await pipeline.exec();
+        }
+        else {
+            await redis.set(emptyKey, "1", "EX", 60);
         }
     }
     catch (err) {
@@ -100,6 +137,9 @@ export async function getTopRankings(boardId, limit = 100) {
     try {
         const exists = await redis.exists(key);
         if (!exists) {
+            const isCachedEmpty = await redis.exists(emptyLeaderboardKey(boardId));
+            if (isCachedEmpty)
+                return [];
             await reconcileBoardLeaderboard(boardId);
         }
         const raw = await redis.zrevrange(key, 0, limit - 1, "WITHSCORES");
@@ -150,6 +190,9 @@ export async function getBusinessRank(boardId, businessId) {
     try {
         const exists = await redis.exists(key);
         if (!exists) {
+            const isCachedEmpty = await redis.exists(emptyLeaderboardKey(boardId));
+            if (isCachedEmpty)
+                return null;
             await reconcileBoardLeaderboard(boardId);
         }
         const zeroBasedRank = await redis.zrevrank(key, businessId);

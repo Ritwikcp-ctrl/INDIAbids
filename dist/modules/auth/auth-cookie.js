@@ -2,10 +2,10 @@ import { env } from "../../config/env";
 const usesHttps = (env.FRONTEND_URL || env.CORS_ORIGIN)
     .toLowerCase()
     .includes("https://");
-const isSecureCookie = env.COOKIE_SECURE
+export const isSecureCookie = env.COOKIE_SECURE
     ? env.COOKIE_SECURE === "true"
     : env.NODE_ENV === "production" && usesHttps;
-const cookieSameSite = env.COOKIE_SAME_SITE ?? (isSecureCookie ? "none" : "lax");
+export const cookieSameSite = env.COOKIE_SAME_SITE ?? (isSecureCookie ? "none" : "lax");
 export const REFRESH_COOKIE_NAME = isSecureCookie
     ? "__Host-INDIAbids_refresh"
     : "INDIAbids_refresh";

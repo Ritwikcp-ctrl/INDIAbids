@@ -3,7 +3,7 @@ import { AppError } from "../../lib/app-error";
 import { env } from "../../config/env";
 import { loginSchema, registerSchema } from "./auth.schema";
 import * as authService from "./auth.services";
-import { clearRefreshCookie, REFRESH_COOKIE_NAME, setRefreshCookie, } from "./auth-cookie";
+import { clearRefreshCookie, isSecureCookie, REFRESH_COOKIE_NAME, setRefreshCookie, } from "./auth-cookie";
 import { prisma } from "../../lib/prisma";
 export async function register(req, res, next) {
     try {
@@ -59,6 +59,12 @@ export async function refresh(req, res, next) {
         });
     }
     catch (error) {
+        if (error instanceof AppError &&
+            (error.code === "INVALID_REFRESH_TOKEN" ||
+                error.code === "REFRESH_TOKEN_EXPIRED" ||
+                error.code === "REFRESH_TOKEN_REUSE_DETECTED")) {
+            clearRefreshCookie(res);
+        }
         next(error);
     }
 }
@@ -69,6 +75,7 @@ export async function logout(req, res, next) {
             await authService.logout(token);
         }
         clearRefreshCookie(res);
+        res.setHeader("Cache-Control", "no-store");
         res.status(204).send();
     }
     catch (error) {
@@ -145,7 +152,7 @@ export async function googleAuthStart(req, res) {
     const stateToken = randomBytes(24).toString("base64url");
     res.cookie(OAUTH_STATE_COOKIE, JSON.stringify({ state: stateToken, next: nextPath }), {
         httpOnly: true,
-        secure: env.NODE_ENV === "production",
+        secure: isSecureCookie,
         sameSite: "lax",
         path: "/",
         maxAge: 10 * 60 * 1000,
@@ -164,7 +171,7 @@ export async function googleAuthCallback(req, res) {
     const rawStateCookie = req.cookies?.[OAUTH_STATE_COOKIE];
     res.clearCookie(OAUTH_STATE_COOKIE, {
         httpOnly: true,
-        secure: env.NODE_ENV === "production",
+        secure: isSecureCookie,
         sameSite: "lax",
         path: "/",
     });

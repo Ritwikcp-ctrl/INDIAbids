@@ -3,7 +3,16 @@ import { prisma } from "../lib/prisma";
 import { redis } from "../lib/redis";
 import { logger } from "../lib/logger";
 const router = Router();
-router.get("/health", (req, res) => {
+router.get("/", (_req, res) => {
+    res.status(200).json({
+        success: true,
+        data: {
+            status: "ok",
+            service: "INDIAbids-api",
+        },
+    });
+});
+router.get("/health", (_req, res) => {
     res.status(200).json({
         success: true,
         data: {

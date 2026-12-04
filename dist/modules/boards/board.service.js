@@ -2,6 +2,7 @@ import { Prisma } from "../../generated/prisma/client";
 import { prisma } from "../../lib/prisma";
 import { AppError } from "../../lib/app-error";
 import { createBoardKey } from "./board-key";
+import { DEFAULT_BID_INCREMENT_PAISE, NATIONAL_MIN_BID_PAISE, resolveCanonicalState, STATE_MIN_BID_PAISE, } from "./india-states";
 const boardSelect = {
     id: true,
     key: true,
@@ -37,26 +38,36 @@ export async function createfBoard(input) {
     if (!category) {
         throw new AppError(404, "CATEGORY_NOT_FOUND", "Selected category does not exist.");
     }
+    const canonicalState = input.state
+        ? resolveCanonicalState(input.state)
+        : undefined;
+    if (input.state && !canonicalState) {
+        throw new AppError(400, "INVALID_STATE", `Unsupported Indian state/UT '${input.state}'.`);
+    }
     const key = createBoardKey({
         categorySlug: category.slug,
         country: input.country,
-        state: input.state,
+        state: canonicalState ?? undefined,
         city: input.city,
     });
+    const isNational = !canonicalState && !input.city;
     const name = input.city
-        ? `${category.name}-${input.city}`
-        : input.state
-            ? `${category.name}-${input.state}`
-            : `${category.name}-India`;
+        ? `${category.name} - ${input.city}`
+        : canonicalState
+            ? `${category.name} - ${canonicalState}`
+            : `${category.name} - National`;
     try {
         return await prisma.board.create({
             data: {
                 categoryId: category.id,
                 key,
                 name,
+                scope: isNational ? "NATIONAL" : "STATE",
                 country: input.country,
-                state: input.state ?? null,
+                state: canonicalState ?? null,
                 city: input.city ?? null,
+                minBidPaise: isNational ? NATIONAL_MIN_BID_PAISE : STATE_MIN_BID_PAISE,
+                bidIncrementPaise: DEFAULT_BID_INCREMENT_PAISE,
                 status: "ACTIVE",
             },
             select: boardSelect,
@@ -139,13 +150,12 @@ export async function getBoardByKey(key) {
     if (!isNational && !statePart) {
         throw new AppError(404, "BOARD_NOT_FOUND", "Board not found.");
     }
-    const stateName = statePart
-        ? statePart
-            .split("-")
-            .filter(Boolean)
-            .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-            .join(" ")
-        : null;
+    const stateName = isNational
+        ? null
+        : resolveCanonicalState(statePart || "");
+    if (!isNational && !stateName) {
+        throw new AppError(404, "BOARD_NOT_FOUND", "Board not found.");
+    }
     return prisma.board.upsert({
         where: { key },
         update: {},
@@ -154,12 +164,12 @@ export async function getBoardByKey(key) {
             key,
             name: isNational
                 ? `${matchedCategory.name} - National`
-                : `${matchedCategory.name} - ${stateName || "State"}`,
+                : `${matchedCategory.name} - ${stateName}`,
             scope: isNational ? "NATIONAL" : "STATE",
             state: stateName,
             country: "IN",
-            minBidPaise: isNational ? 50000n : 10000n,
-            bidIncrementPaise: 100n,
+            minBidPaise: isNational ? NATIONAL_MIN_BID_PAISE : STATE_MIN_BID_PAISE,
+            bidIncrementPaise: DEFAULT_BID_INCREMENT_PAISE,
             status: "ACTIVE",
         },
         select: boardSelect,
