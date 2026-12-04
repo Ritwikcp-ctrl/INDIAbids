@@ -1,4 +1,4 @@
-import { AppError } from "../lib/app-error";
+import { AppError } from "../lib/app-error.js";
 export function requireRole(...allowedRoles) {
     return (req, res, next) => {
         if (!req.auth) {

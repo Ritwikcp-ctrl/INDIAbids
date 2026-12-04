@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 
-import { AppError } from "../lib/app-error";
-import type { AuthRole } from "../modules/auth/auth.types";
+import { AppError } from "../lib/app-error.js";
+import type { AuthRole } from "../modules/auth/auth.types.js";
 
 export function requireRole(...allowedRoles: AuthRole[]) {
   return (req: Request, res: Response, next: NextFunction): void => {

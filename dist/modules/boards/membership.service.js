@@ -1,7 +1,7 @@
-import { Prisma } from "../../generated/prisma/client";
-import { hasPrismaErrorCode } from "./board.service";
-import { prisma } from "../../lib/prisma";
-import { AppError } from "../../lib/app-error";
+import { Prisma } from "../../generated/prisma/client.js";
+import { hasPrismaErrorCode } from "./board.service.js";
+import { prisma } from "../../lib/prisma.js";
+import { AppError } from "../../lib/app-error.js";
 const membershipSelect = {
     id: true,
     business: {

@@ -1,20 +1,20 @@
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
 
-import { createBoard, listBoards, getBoardByKey } from "./board.controller";
+import { createBoard, listBoards, getBoardByKey } from "./board.controller.js";
 
-import { requireAuth } from "../../middleware/require-auth";
-import { requireRole } from "../../middleware/require-role";
+import { requireAuth } from "../../middleware/require-auth.js";
+import { requireRole } from "../../middleware/require-role.js";
 
 
 import {
   joinBoard,
-} from "./membership.controller";
+} from "./membership.controller.js";
 
 import {
   getQuote,
   getBoardLeaderboard,
-} from "../bidding/bidding.controller";
+} from "../bidding/bidding.controller.js";
 
 
 

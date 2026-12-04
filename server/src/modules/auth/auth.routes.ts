@@ -10,10 +10,10 @@ import {
   authProviders,
   googleAuthStart,
   googleAuthCallback,
-} from "./auth.controller";
+} from "./auth.controller.js";
 
-import { requireAuth } from "../../middleware/require-auth";
-import { requireSameOrigin } from "../../middleware/require-same-origin";
+import { requireAuth } from "../../middleware/require-auth.js";
+import { requireSameOrigin } from "../../middleware/require-same-origin.js";
 
 const router = Router();
 

@@ -4,7 +4,7 @@ import type {
     NextFunction,
 } from "express";
 
-import * as categoryService from "./category.service";
+import * as categoryService from "./category.service.js";
 
 export async function listCategories (
     req:Request,res:Response,next:NextFunction,

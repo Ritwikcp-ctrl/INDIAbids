@@ -1,7 +1,7 @@
-import { AppError } from "../../lib/app-error";
-import { createBoardSchema, boardKeySchema, listBoardsQuerySchema, } from "./board.schema";
-import * as boardService from "./board.service";
-import { serializeBoard, } from "./board.serializer";
+import { AppError } from "../../lib/app-error.js";
+import { createBoardSchema, boardKeySchema, listBoardsQuerySchema, } from "./board.schema.js";
+import * as boardService from "./board.service.js";
+import { serializeBoard, } from "./board.serializer.js";
 export async function createBoard(req, res, next) {
     try {
         const input = createBoardSchema.parse(req.body);

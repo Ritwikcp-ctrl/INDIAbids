@@ -4,15 +4,15 @@ import type {
   NextFunction,
 } from "express";
 
-import { AppError } from "../../lib/app-error";
+import { AppError } from "../../lib/app-error.js";
 
 import {
   boardIdSchema,
   joinBoardSchema,
-} from "./membership.schemas";
+} from "./membership.schemas.js";
 
 import * as membershipService
-  from "./membership.service";
+  from "./membership.service.js";
 
 export async function joinBoard(
   req: Request,

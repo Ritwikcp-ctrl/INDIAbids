@@ -1,5 +1,5 @@
 import type { Response } from "express";
-import { env } from "../../config/env";
+import { env } from "../../config/env.js";
 
 const usesHttps = (env.FRONTEND_URL || env.CORS_ORIGIN)
   .toLowerCase()

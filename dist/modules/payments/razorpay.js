@@ -1,6 +1,6 @@
 import Razorpay from "razorpay";
-import { env } from "../../config/env";
-import { AppError } from "../../lib/app-error";
+import { env } from "../../config/env.js";
+import { AppError } from "../../lib/app-error.js";
 let cachedClient = null;
 export function getRazorpayClient() {
     if (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET) {

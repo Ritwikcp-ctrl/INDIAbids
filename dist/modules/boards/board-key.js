@@ -1,4 +1,4 @@
-import { slugify } from "../../lib/slug";
+import { slugify } from "../../lib/slug.js";
 export function createBoardKey(input) {
     const parts = [
         input.categorySlug,

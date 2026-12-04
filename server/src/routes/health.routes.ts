@@ -1,7 +1,7 @@
 import { Router } from "express";
-import { prisma } from "../lib/prisma";
-import { redis } from "../lib/redis";
-import { logger } from "../lib/logger";
+import { prisma } from "../lib/prisma.js";
+import { redis } from "../lib/redis.js";
+import { logger } from "../lib/logger.js";
 
 const router = Router();
 

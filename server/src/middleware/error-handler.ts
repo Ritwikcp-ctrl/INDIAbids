@@ -7,10 +7,10 @@ import type {
 
 import { ZodError } from "zod";
 
-import { env } from "../config/env";
-import { logger } from "../lib/logger";
-import { AppError } from "../lib/app-error";
-import { reportServerError } from "../lib/error-tracker";
+import { env } from "../config/env.js";
+import { logger } from "../lib/logger.js";
+import { AppError } from "../lib/app-error.js";
+import { reportServerError } from "../lib/error-tracker.js";
 
 export const errorHandler: ErrorRequestHandler = (
   error: unknown,

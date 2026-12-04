@@ -1,8 +1,8 @@
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
-import { register, login, refresh, logout, me, authProviders, googleAuthStart, googleAuthCallback, } from "./auth.controller";
-import { requireAuth } from "../../middleware/require-auth";
-import { requireSameOrigin } from "../../middleware/require-same-origin";
+import { register, login, refresh, logout, me, authProviders, googleAuthStart, googleAuthCallback, } from "./auth.controller.js";
+import { requireAuth } from "../../middleware/require-auth.js";
+import { requireSameOrigin } from "../../middleware/require-same-origin.js";
 const router = Router();
 const registerLimiter = rateLimit({
     windowMs: 60 * 60 * 1000,

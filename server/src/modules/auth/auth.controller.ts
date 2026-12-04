@@ -1,19 +1,19 @@
 import type { Request, Response, NextFunction } from "express";
 import { randomBytes } from "node:crypto";
 
-import { AppError } from "../../lib/app-error";
-import { env, getRequestOrigin } from "../../config/env";
-import { loginSchema, registerSchema } from "./auth.schema";
+import { AppError } from "../../lib/app-error.js";
+import { env, getRequestOrigin } from "../../config/env.js";
+import { loginSchema, registerSchema } from "./auth.schema.js";
 
-import * as authService from "./auth.services";
+import * as authService from "./auth.services.js";
 
 import {
   clearRefreshCookie,
   isSecureCookie,
   REFRESH_COOKIE_NAME,
   setRefreshCookie,
-} from "./auth-cookie";
-import { prisma } from "../../lib/prisma";
+} from "./auth-cookie.js";
+import { prisma } from "../../lib/prisma.js";
 
 export async function register(
   req: Request,

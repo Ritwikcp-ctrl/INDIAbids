@@ -1,10 +1,10 @@
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
-import { createBoard, listBoards, getBoardByKey } from "./board.controller";
-import { requireAuth } from "../../middleware/require-auth";
-import { requireRole } from "../../middleware/require-role";
-import { joinBoard, } from "./membership.controller";
-import { getQuote, getBoardLeaderboard, } from "../bidding/bidding.controller";
+import { createBoard, listBoards, getBoardByKey } from "./board.controller.js";
+import { requireAuth } from "../../middleware/require-auth.js";
+import { requireRole } from "../../middleware/require-role.js";
+import { joinBoard, } from "./membership.controller.js";
+import { getQuote, getBoardLeaderboard, } from "../bidding/bidding.controller.js";
 const router = Router();
 const createBoardLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,

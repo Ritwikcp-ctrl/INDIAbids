@@ -1,16 +1,16 @@
 import type { Request, Response, NextFunction } from "express";
 
-import { AppError } from "../../lib/app-error";
+import { AppError } from "../../lib/app-error.js";
 import {
   createBoardSchema,
   boardKeySchema,
   listBoardsQuerySchema,
-} from "./board.schema";
+} from "./board.schema.js";
 
-import * as boardService from "./board.service"
+import * as boardService from "./board.service.js"
 import {
   serializeBoard,
-} from "./board.serializer";
+} from "./board.serializer.js";
 
 export async function createBoard(
   req: Request,

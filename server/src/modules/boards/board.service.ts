@@ -1,16 +1,16 @@
-import { Prisma } from "../../generated/prisma/client";
+import { Prisma } from "../../generated/prisma/client.js";
 
-import { prisma } from "../../lib/prisma";
-import { AppError } from "../../lib/app-error";
+import { prisma } from "../../lib/prisma.js";
+import { AppError } from "../../lib/app-error.js";
 
-import { createBoardKey } from "./board-key";
+import { createBoardKey } from "./board-key.js";
 import {
   DEFAULT_BID_INCREMENT_PAISE,
   NATIONAL_MIN_BID_PAISE,
   resolveCanonicalState,
   STATE_MIN_BID_PAISE,
-} from "./india-states";
-import type { CreateBoardInput, ListBoardsQuery } from "./board.schema";
+} from "./india-states.js";
+import type { CreateBoardInput, ListBoardsQuery } from "./board.schema.js";
 
 const boardSelect = {
   id: true,

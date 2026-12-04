@@ -1,4 +1,4 @@
-import type {AuthContext} from "../modules/auth/auth.types";
+import type {AuthContext} from "../modules/auth/auth.types.js";
 import "http";
 
 declare module "http" {

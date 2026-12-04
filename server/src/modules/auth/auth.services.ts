@@ -1,16 +1,16 @@
 import { randomUUID } from "node:crypto";
 
-import { prisma } from "../../lib/prisma";
-import { AppError } from "../../lib/app-error";
+import { prisma } from "../../lib/prisma.js";
+import { AppError } from "../../lib/app-error.js";
 
 import {
   createAccessToken,
   generateRefreshToken,
   hashRefreshToken,
-} from "./tokens";
+} from "./tokens.js";
 
-import { hashPassword, verifyPassword } from "./password";
-import { env } from "../../config/env";
+import { hashPassword, verifyPassword } from "./password.js";
+import { env } from "../../config/env.js";
 
 const publicUserSelect = {
   id: true,

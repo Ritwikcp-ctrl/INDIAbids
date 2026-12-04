@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-import { env } from "../../config/env";
+import { env } from "../../config/env.js";
 
 function safeCompare(expected: string, received: string): boolean {
   const expectedBuffer = Buffer.from(expected, "utf8");

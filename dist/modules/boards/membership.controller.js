@@ -1,6 +1,6 @@
-import { AppError } from "../../lib/app-error";
-import { boardIdSchema, joinBoardSchema, } from "./membership.schemas";
-import * as membershipService from "./membership.service";
+import { AppError } from "../../lib/app-error.js";
+import { boardIdSchema, joinBoardSchema, } from "./membership.schemas.js";
+import * as membershipService from "./membership.service.js";
 export async function joinBoard(req, res, next) {
     try {
         if (!req.auth) {

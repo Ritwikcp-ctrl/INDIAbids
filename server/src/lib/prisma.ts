@@ -2,9 +2,9 @@ import dns from "node:dns";
 import { Resolver } from "node:dns/promises";
 import net from "node:net";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "../generated/prisma/client";
-import { env } from "../config/env";
-import { logger } from "./logger";
+import { PrismaClient } from "../generated/prisma/client.js";
+import { env } from "../config/env.js";
+import { logger } from "./logger.js";
 
 const DNS_FALLBACK_CODES = new Set([
   "EAI_AGAIN",

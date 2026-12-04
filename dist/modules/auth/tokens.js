@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { jwtVerify, SignJWT } from "jose";
-import { env } from "../../config/env";
+import { env } from "../../config/env.js";
 const secretBytes = Buffer.from(env.ACCESS_TOKEN_SECRET, "base64");
 if (secretBytes.length < 32) {
     throw new Error("ACCESS_TOKEN_SECRET must decode to at least 32 bytes.");
