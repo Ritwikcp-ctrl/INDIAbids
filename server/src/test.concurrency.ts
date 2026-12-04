@@ -84,7 +84,13 @@ async function runConcurrencyTests() {
         },
       },
     });
-    const tamperedSig = createHmac("sha256", env.RAZORPAY_WEBHOOK_SECRET)
+    const webhookSecret = env.RAZORPAY_WEBHOOK_SECRET;
+    const keySecret = env.RAZORPAY_KEY_SECRET;
+    if (!webhookSecret || !keySecret) {
+      throw new Error("RAZORPAY_KEY_SECRET and RAZORPAY_WEBHOOK_SECRET must be set for concurrency tests.");
+    }
+
+    const tamperedSig = createHmac("sha256", webhookSecret)
       .update(tamperedBody)
       .digest("hex");
 
@@ -104,7 +110,7 @@ async function runConcurrencyTests() {
 
     // 4. Fire 5 concurrent webhook + checkout verify requests for the same order
     const payId = `pay_conc_${Date.now()}`;
-    const checkoutSig = createHmac("sha256", env.RAZORPAY_KEY_SECRET)
+    const checkoutSig = createHmac("sha256", keySecret)
       .update(`${orderId}|${payId}`)
       .digest("hex");
 
@@ -121,7 +127,7 @@ async function runConcurrencyTests() {
         },
       },
     });
-    const webhookSig = createHmac("sha256", env.RAZORPAY_WEBHOOK_SECRET)
+    const webhookSig = createHmac("sha256", webhookSecret)
       .update(webhookBody)
       .digest("hex");
 

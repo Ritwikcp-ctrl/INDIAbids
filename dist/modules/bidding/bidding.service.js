@@ -6,7 +6,7 @@ import { env } from "../../config/env.js";
 import { generateManageToken, hashManageToken } from "../../lib/manage-token.js";
 import { getTopRankings, reconcileBoardLeaderboard, updateRedisLeaderboard, } from "../../lib/redis.js";
 import { DEFAULT_BID_INCREMENT_PAISE, NATIONAL_MIN_BID_PAISE, resolveCanonicalState, slugifyStateName, STATE_MIN_BID_PAISE, } from "../boards/india-states.js";
-import { razorpay } from "../payments/razorpay.js";
+import { getRazorpayClient } from "../payments/razorpay.js";
 import { paiseToInr } from "./bidding.money.js";
 import { slugify, createFallbackBusinessSlug, createUniqueallbackSlug } from "../../lib/slug.js";
 function paymentExpiry() {
@@ -272,6 +272,7 @@ export async function placeBid(userId, input) {
         if (!Number.isSafeInteger(amountNumber) || amountNumber <= 0) {
             throw new AppError(400, "INVALID_AMOUNT", "Bid amount exceeds safe gateway range.");
         }
+        const razorpay = getRazorpayClient();
         const order = await razorpay.orders.create({
             amount: amountNumber,
             currency: "INR",

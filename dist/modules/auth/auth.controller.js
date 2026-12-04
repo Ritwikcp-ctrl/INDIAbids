@@ -138,23 +138,31 @@ function sanitizeNextPath(raw) {
         return "/dashboard";
     return raw;
 }
+function getGoogleRedirectUri(req) {
+    if (env.GOOGLE_REDIRECT_URI)
+        return env.GOOGLE_REDIRECT_URI.trim();
+    const origin = getRequestOrigin({
+        get: (name) => req.get(name),
+        protocol: req.protocol,
+    });
+    if (!origin)
+        return null;
+    return `${origin}/api/v1/auth/google/callback`;
+}
 export async function authProviders(_req, res) {
     res.status(200).json({
         success: true,
         data: {
             manual: true,
-            google: Boolean(env.GOOGLE_CLIENT_ID &&
-                env.GOOGLE_CLIENT_SECRET &&
-                env.GOOGLE_REDIRECT_URI),
+            google: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
         },
     });
 }
 export async function googleAuthStart(req, res) {
     const frontendUrl = getFrontendBaseUrl(req);
     const nextPath = sanitizeNextPath(req.query.next);
-    if (!env.GOOGLE_CLIENT_ID ||
-        !env.GOOGLE_CLIENT_SECRET ||
-        !env.GOOGLE_REDIRECT_URI) {
+    const redirectUri = getGoogleRedirectUri(req);
+    if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET || !redirectUri) {
         res.redirect(`${frontendUrl}/login?error=google_not_configured`);
         return;
     }
@@ -168,7 +176,7 @@ export async function googleAuthStart(req, res) {
     });
     const authUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
     authUrl.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
-    authUrl.searchParams.set("redirect_uri", env.GOOGLE_REDIRECT_URI);
+    authUrl.searchParams.set("redirect_uri", redirectUri);
     authUrl.searchParams.set("response_type", "code");
     authUrl.searchParams.set("scope", "openid email profile");
     authUrl.searchParams.set("state", stateToken);
@@ -184,9 +192,8 @@ export async function googleAuthCallback(req, res) {
         sameSite: "lax",
         path: "/",
     });
-    if (!env.GOOGLE_CLIENT_ID ||
-        !env.GOOGLE_CLIENT_SECRET ||
-        !env.GOOGLE_REDIRECT_URI) {
+    const redirectUri = getGoogleRedirectUri(req);
+    if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET || !redirectUri) {
         res.redirect(`${frontendUrl}/login?error=google_not_configured`);
         return;
     }
@@ -214,7 +221,7 @@ export async function googleAuthCallback(req, res) {
                 code,
                 client_id: env.GOOGLE_CLIENT_ID,
                 client_secret: env.GOOGLE_CLIENT_SECRET,
-                redirect_uri: env.GOOGLE_REDIRECT_URI,
+                redirect_uri: redirectUri,
                 grant_type: "authorization_code",
             }),
         });

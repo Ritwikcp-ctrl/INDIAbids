@@ -18,6 +18,7 @@ function createRedisClient(): Redis {
   if (env.REDIS_SOCKET_PATH && fs.existsSync(env.REDIS_SOCKET_PATH)) {
     return new Redis({
       path: env.REDIS_SOCKET_PATH,
+      lazyConnect: isServerless,
       retryStrategy,
       maxRetriesPerRequest: isServerless ? 1 : 3,
       connectTimeout: 4_000,
@@ -27,6 +28,7 @@ function createRedisClient(): Redis {
   }
 
   return new Redis(env.REDIS_URL, {
+    lazyConnect: isServerless,
     retryStrategy,
     maxRetriesPerRequest: isServerless ? 1 : 3,
     connectTimeout: 4_000,

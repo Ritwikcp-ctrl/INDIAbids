@@ -9,6 +9,8 @@ function safeCompare(expected, received) {
     return timingSafeEqual(expectedBuffer, receivedBuffer);
 }
 export function verifyCheckoutSignature(orderId, paymentId, signature) {
+    if (!env.RAZORPAY_KEY_SECRET)
+        return false;
     const message = `${orderId}|${paymentId}`;
     const expected = createHmac("sha256", env.RAZORPAY_KEY_SECRET)
         .update(message, "utf8")
@@ -16,6 +18,8 @@ export function verifyCheckoutSignature(orderId, paymentId, signature) {
     return safeCompare(expected, signature);
 }
 export function verifyWebhookSignature(rawBody, receivedSignature) {
+    if (!env.RAZORPAY_WEBHOOK_SECRET)
+        return false;
     const expected = createHmac("sha256", env.RAZORPAY_WEBHOOK_SECRET)
         .update(rawBody)
         .digest("hex");

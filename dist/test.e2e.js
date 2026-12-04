@@ -73,7 +73,11 @@ async function runE2ETest() {
                 },
             },
         });
-        const signature = createHmac("sha256", env.RAZORPAY_WEBHOOK_SECRET)
+        const webhookSecret = env.RAZORPAY_WEBHOOK_SECRET;
+        if (!webhookSecret) {
+            throw new Error("RAZORPAY_WEBHOOK_SECRET must be set to run E2E tests.");
+        }
+        const signature = createHmac("sha256", webhookSecret)
             .update(webhookPayload)
             .digest("hex");
         const webhookRes = await fetch(`${baseUrl}/payments/webhooks/razorpay`, {

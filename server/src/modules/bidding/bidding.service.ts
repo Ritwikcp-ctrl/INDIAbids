@@ -16,7 +16,7 @@ import {
   slugifyStateName,
   STATE_MIN_BID_PAISE,
 } from "../boards/india-states.js";
-import { razorpay } from "../payments/razorpay.js";
+import { getRazorpayClient } from "../payments/razorpay.js";
 import { paiseToInr } from "./bidding.money.js";
 import { slugify, createFallbackBusinessSlug, createUniqueallbackSlug } from "../../lib/slug.js";
 import type { PlaceBidInput, QuoteInput } from "./bidding.schemas.js";
@@ -338,6 +338,7 @@ export async function placeBid(userId: string | null, input: PlaceBidInput) {
     if (!Number.isSafeInteger(amountNumber) || amountNumber <= 0) {
       throw new AppError(400, "INVALID_AMOUNT", "Bid amount exceeds safe gateway range.");
     }
+    const razorpay = getRazorpayClient();
     const order = await razorpay.orders.create({
       amount: amountNumber,
       currency: "INR",
